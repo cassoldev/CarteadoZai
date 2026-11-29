@@ -1,5 +1,6 @@
 import * as truco from './games/truco.js';
 import * as trucoUi from './games/truco-ui.js';
+import { mudo, alternarMudo } from './som.js';
 
 // Para adicionar um jogo: criar o motor (novo, agir, quem, bot, vista, proxima) e a UI (desenhar) e registrar aqui.
 const JOGOS = { truco: { ...truco, ui: trucoUi } };
@@ -315,7 +316,7 @@ function renderJogo(e) {
   const fim = e.vista.fase === 'fim';
   $('#jogo').innerHTML = `
     <header><h2>${esc(J.nome)} <small>${esc(e.codigo)}</small></h2>
-      <div class="barra"><button class="mini" data-painel="placar">Placar</button><button class="mini" data-painel="ajuda">Ajuda</button><button class="mini" data-sair>Sair</button></div></header>
+      <div class="barra"><button class="mini" data-som>${mudo() ? 'Som: off' : 'Som: on'}</button><button class="mini" data-painel="placar">Placar</button><button class="mini" data-painel="ajuda">Ajuda</button><button class="mini" data-sair>Sair</button></div></header>
     <div id="mesa"></div>
     ${fim ? (!guest ? '<div class="linha"><button class="alto" data-host="de-novo">Jogar de novo</button></div>'
       : '<p class="status">Aguardando o anfitrião para jogar de novo.</p>') : ''}`;
@@ -345,7 +346,8 @@ $('#painel').addEventListener('close', () => (painelAberto = null));
 document.addEventListener('click', async (ev) => {
   const alvo = ev.target.closest('button');
   if (!alvo) return;
-  if (alvo.dataset.painel) abrirPainel(alvo.dataset.painel);
+  if ('som' in alvo.dataset) { alternarMudo(); alvo.textContent = mudo() ? 'Som: off' : 'Som: on'; }
+  else if (alvo.dataset.painel) abrirPainel(alvo.dataset.painel);
   else if ('sair' in alvo.dataset) {
     if (!guest && sala && !confirm('Sair encerra a partida para todos. Sair mesmo?')) return;
     sairDaSala();

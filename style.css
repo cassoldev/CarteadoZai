@@ -189,3 +189,24 @@ dialog form { margin-top: 14px; }
 #convite { color: var(--ouro); font-weight: 700; }
 #home.convite #form-criar { display: none; }
 #home.convite .duas { grid-template-columns: minmax(260px, 420px); }
+
+/* vez de quem joga: brilho amarelo pulsante + reflexo diagonal (do ForestMon) */
+.lugar.turno, .minha.turno { position: relative; outline: 0; background: none; animation: brilhoVez 1.8s ease-in-out infinite; }
+.lugar.turno { border: 2px solid var(--ouro); }
+.minha.turno { border: 2px solid var(--ouro); }
+.lugar.turno::before, .minha.turno::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, #f5c51833 50%, transparent 65%);
+  background-size: 250% 100%; animation: reflexoVez 3.2s linear infinite;
+}
+.status.eu { color: var(--ouro); font-weight: 700; }
+@keyframes brilhoVez {
+  0%, 100% { box-shadow: 0 0 0 0 #f5c51800, inset 0 0 14px #f5c51818; }
+  50% { box-shadow: 0 0 18px 2px #f5c51866, inset 0 0 22px #f5c51830; }
+}
+@keyframes reflexoVez { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .lugar.turno, .minha.turno { animation: none; box-shadow: 0 0 12px #f5c51866; }
+  .lugar.turno::before, .minha.turno::before { display: none; }
+}
+.lugar, .minha { border: 2px solid transparent; }

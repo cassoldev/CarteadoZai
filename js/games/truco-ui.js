@@ -1,4 +1,5 @@
 import { idc } from './truco.js';
+import { sininho } from '../som.js';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cor = (n) => (n === '♦' || n === '♥' ? 'verm' : 'preto');
@@ -54,6 +55,7 @@ function segurar(b, ctx) {
   });
 }
 
+let eraMinhaVez = false;
 let ultimoGrito = null;
 function tocarGrito(v, nomes) {
   const g = v.grito;
@@ -163,12 +165,16 @@ export function desenhar(el, v, ctx) {
   // 2 jogadores: oponente em cima. 4: esquerda, parceiro em cima, direita.
   const posicoes = n === 2 ? ['topo'] : ['esq', 'topo', 'dir'];
   const lugares = outros.map((s, i) => {
-    const turno = (v.fase === 'jogar' && v.vez === s) || (v.fase === 'truco' && v.pend.resp === s);
+    const turno = (v.fase === 'jogar' && v.vez === s) || (v.fase === 'truco' && v.pend.resp === s) || (v.fase === 'onze' && v.pend.time === s);
     return `<div class="lugar ${posicoes[i]}${turno ? ' turno' : ''}${s % 2 === eu ? ' parceiro' : ''}">
       <b>${esc(nomes[s])}</b><div class="leque">${verso(v.qtd[s])}</div></div>`;
   });
   const slots = [0, 1, 2].map((i) => slotVaza(i < v.vazas.length ? v.vazas[i] : i === v.vazas.length && v.mesa.length ? { cartas: v.mesa, seat: null } : null, v, nomes, n));
   const meuTurno = v.fase === 'jogar' && v.vez === seat;
+  // minhaVez inclui responder truco e decidir a mão de onze
+  const minhaVez = meuTurno || (v.fase === 'truco' && v.pend.resp === seat) || (v.fase === 'onze' && v.pend.time === seat);
+  if (minhaVez && !eraMinhaVez) sininho();
+  eraMinhaVez = minhaVez;
   const nomesTime = (t) => nomes.filter((_, s) => s % 2 === t).map(esc).join(' e ');
   const placar = [eu, 1 - eu].map((t, i) => `<div class="time${i ? ' eles' : ''}"><span>${i ? 'Eles' : 'Nós'} <small>${nomesTime(t)}</small></span>
       <div class="palitos">${palitos(v.pts[t])}</div></div>`).join('');
@@ -185,9 +191,9 @@ export function desenhar(el, v, ctx) {
         <div class="vazas">${slots.join('')}</div>
       </div>
     </div>
-    <p class="status" role="status">${esc(status(v, ctx))}</p>
+    <p class="status${minhaVez ? ' eu' : ''}" role="status">${esc(status(v, ctx))}</p>
     <div class="acoes">${botoes(v, ctx)}</div>
-    <div class="minha${meuTurno ? ' turno' : ''}">${ordenar(v.minha).map((c) => carta(c, v, `draggable="true"${meuTurno ? ' data-j="1"' : ''}`)).join('')}</div>`;
+    <div class="minha${minhaVez ? ' turno' : ''}">${ordenar(v.minha).map((c) => carta(c, v, `draggable="true"${meuTurno ? ' data-j="1"' : ''}`)).join('')}</div>`;
 
   ligarMao(el, v, ctx, meuTurno);
   el.querySelectorAll('.acoes [data-a]').forEach((b) => {
