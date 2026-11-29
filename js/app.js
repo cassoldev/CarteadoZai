@@ -1,6 +1,6 @@
-import * as truco from './games/truco.js';
-import * as trucoUi from './games/truco-ui.js';
-import { mudo, alternarMudo } from './som.js';
+import * as truco from './games/truco.js?v=4';
+import * as trucoUi from './games/truco-ui.js?v=4';
+import { mudo, alternarMudo } from './som.js?v=4';
 
 // Para adicionar um jogo: criar o motor (novo, agir, quem, bot, vista, proxima) e a UI (desenhar) e registrar aqui.
 const JOGOS = { truco: { ...truco, ui: trucoUi } };
