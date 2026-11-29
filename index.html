@@ -8,11 +8,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
   <dialog id="painel"></dialog>
+  <dialog id="senha-dlg">
+    <form method="dialog">
+      <h3>Sala com senha</h3>
+      <p id="senha-msg"></p>
+      <label class="campo">Senha <input id="senha-dig" type="password" autocomplete="off"></label>
+      <div class="linha"><button class="alto" value="ok">Entrar na sala</button><button type="button" id="senha-cancelar">Cancelar</button></div>
+    </form>
+  </dialog>
   <div id="grito" aria-hidden="true"></div>
   <div id="aviso" role="alert" hidden></div>
   <div id="offline" hidden>Conexão perdida. Reconectando…</div>
@@ -42,6 +50,6 @@
   <main id="lobby" hidden></main>
   <main id="jogo" hidden></main>
 
-  <script type="module" src="js/app.js?v=4"></script>
+  <script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

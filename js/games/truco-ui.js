@@ -1,5 +1,5 @@
-import { idc } from './truco.js?v=4';
-import { sininho } from '../som.js?v=4';
+import { idc } from './truco.js?v=5';
+import { sininho } from '../som.js?v=5';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cor = (n) => (n === '♦' || n === '♥' ? 'verm' : 'preto');

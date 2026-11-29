@@ -1,6 +1,6 @@
-import * as truco from './games/truco.js?v=4';
-import * as trucoUi from './games/truco-ui.js?v=4';
-import { mudo, alternarMudo } from './som.js?v=4';
+import * as truco from './games/truco.js?v=5';
+import * as trucoUi from './games/truco-ui.js?v=5';
+import { mudo, alternarMudo } from './som.js?v=5';
 
 // Para adicionar um jogo: criar o motor (novo, agir, quem, bot, vista, proxima) e a UI (desenhar) e registrar aqui.
 const JOGOS = { truco: { ...truco, ui: trucoUi } };
@@ -236,10 +236,13 @@ function conectar() {
   conn.on('data', (m) => {
     if (m.t === 'estado') { guest.entrou = true; render(m.e); }
     if (m.t === 'erro' && m.senha) {
-      const s = prompt(m.msg + ' Digite a senha:');
-      if (s === null) return sairDaSala();
-      guest.senha = s;
-      return conn.send({ t: 'entrar', nome: guest.nome, senha: s, key: guest.key });
+      pedirSenha(m.msg).then((s) => {
+        if (!guest) return;
+        if (s === null) return sairDaSala();
+        guest.senha = s;
+        conn.send({ t: 'entrar', nome: guest.nome, senha: s, key: guest.key });
+      });
+      return;
     }
     if (m.t === 'erro') {
       aviso(m.msg);
@@ -248,6 +251,20 @@ function conectar() {
   });
   conn.on('close', () => guest && !guest.saindo && falhou());
 }
+
+// Telinha de senha: o link do convite nunca leva a senha.
+function pedirSenha(msg) {
+  const d = $('#senha-dlg');
+  $('#senha-msg').textContent = msg + ' Digite a senha para entrar.';
+  $('#senha-dig').value = '';
+  d.returnValue = '';
+  return new Promise((resolve) => {
+    d.addEventListener('close', () => resolve(d.returnValue === 'ok' ? $('#senha-dig').value : null), { once: true });
+    d.showModal();
+    $('#senha-dig').focus();
+  });
+}
+$('#senha-cancelar').addEventListener('click', () => $('#senha-dlg').close('cancel'));
 
 function falhou() {
   if (!guest || guest.saindo) return;
