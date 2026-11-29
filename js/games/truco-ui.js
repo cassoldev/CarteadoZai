@@ -1,5 +1,5 @@
-import { idc } from './truco.js?v=5';
-import { sininho } from '../som.js?v=5';
+import { idc, forca } from './truco.js?v=6';
+import { sininho } from '../som.js?v=6';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cor = (n) => (n === '♦' || n === '♥' ? 'verm' : 'preto');
@@ -9,6 +9,31 @@ function carta(c, v, atributos = '') {
   return `<button class="carta ${cor(c.n)}${man}" data-id="${idc(c)}" ${atributos}>
     <span class="r">${c.v}</span><span class="n">${c.n}</span><span class="g">${c.n}</span></button>`;
 }
+// ---- mão: manilha, mata/perde e entornar ----
+const NOME_MANILHA = { '♣': 'Zap', '♥': 'Copeta', '♠': 'Espadilha', '♦': 'Pica-fumo' };
+const ROTULO_VEREDITO = { mata: 'Mata', empata: 'Empata', perde: 'Perde', junto: 'Parceiro vence' };
+let entornando = false; // próxima carta sai virada (a partir da 2ª rodada)
+const fm = (m, v) => (m.coberta ? -1 : forca(m.c, v.manilha)); // entornada perde de tudo
+
+// Como a carta se sai contra o que já está na mesa nesta rodada (null se eu abro a rodada).
+function veredito(c, v, seat) {
+  if (!v.mesa.length) return null;
+  const fs = v.mesa.map((m) => ({ s: m.seat, f: fm(m, v) }));
+  const max = Math.max(...fs.map((x) => x.f));
+  if (fs.filter((x) => x.f === max).every((x) => x.s % 2 === seat % 2)) return 'junto';
+  const f = forca(c, v.manilha);
+  return f > max ? 'mata' : f === max ? 'empata' : 'perde';
+}
+
+function cartaMao(c, v, i, total, meuTurno, seat) {
+  const man = c.v === v.manilha;
+  const r = meuTurno && !entornando ? veredito(c, v, seat) : null;
+  const rotulo = meuTurno && entornando ? ['entornar', 'Entornar'] : r ? [r, ROTULO_VEREDITO[r]] : ['', ''];
+  const fita = man ? `<span class="fita"><small>Manilha</small>${NOME_MANILHA[c.n]}</span>` : '';
+  return `<div class="cm ${r ?? ''}${man ? ' man' : ''}" style="--g:${((i - (total - 1) / 2) * 3).toFixed(1)}deg">
+    ${fita}${carta(c, v, `draggable="true"${meuTurno ? ' data-j="1"' : ''}`)}<span class="chip ${rotulo[0]}">${rotulo[1]}</span></div>`;
+}
+
 // ---- grito de truco ----
 const SEGURAR_MS = 1500; // tempo para o grito chegar ao tamanho máximo
 const gritoEl = () => document.getElementById('grito');
@@ -81,12 +106,17 @@ function ligarMao(el, v, ctx, meuTurno) {
     const t = el.querySelector('.tombo');
     if (!t || !meuTurno) return;
     t.querySelector('.vazio')?.remove();
-    t.insertAdjacentHTML('beforeend', `<div class="jogada b fantasma" style="--g:${giro(c)}deg">${carta(c, v, 'disabled')}</div>`);
+    t.insertAdjacentHTML('beforeend', `<div class="jogada b fantasma" style="--g:${giro(c)}deg">${entornando ? '<span class="carta verso"></span>' : carta(c, v, 'disabled')}</div>`);
   };
   const apagar = () => el.querySelectorAll('.jogada.fantasma').forEach((f) => f.remove());
   mao.querySelectorAll('.carta').forEach((b) => {
     const c = v.minha.find((x) => idc(x) === b.dataset.id);
-    b.addEventListener('click', () => meuTurno && ctx.agir({ t: 'carta', id: b.dataset.id }));
+    b.addEventListener('click', () => {
+      if (!meuTurno) return;
+      const coberta = entornando;
+      entornando = false;
+      ctx.agir(coberta ? { t: 'carta', id: b.dataset.id, coberta: true } : { t: 'carta', id: b.dataset.id });
+    });
     b.addEventListener('mouseenter', () => fantasma(c));
     b.addEventListener('focus', () => fantasma(c));
     b.addEventListener('mouseleave', apagar);
@@ -143,8 +173,13 @@ function botoes(v, ctx) {
   if (v.fase === 'onze' && v.pend.time === seat) {
     return `<button data-a="jogar" class="ok">Jogar (vale 3)</button><button data-a="correr" class="perigo">Correr</button>`;
   }
-  if (v.podeAumentar) return `<button data-a="truco" data-g class="alto">${rotuloAposta[v.proximo]}</button>`;
-  return '';
+  let h = '';
+  if (v.podeAumentar) h += `<button data-a="truco" data-g class="alto">${rotuloAposta[v.proximo]}</button>`;
+  // entornar: só na vez, a partir da 2ª rodada
+  if (v.fase === 'jogar' && v.vez === seat && v.vazas.length >= 1) {
+    h += `<button data-e aria-pressed="${entornando}" class="${entornando ? 'ligado' : ''}">${entornando ? 'Entornar: escolha a carta' : 'Entornar'}</button>`;
+  }
+  return h;
 }
 
 // Onde a carta de `s` cai na mesa, visto de `seat`: b (eu), t (cima), e (esquerda), d (direita).
@@ -157,7 +192,7 @@ function tombo(v, nomes, seat) {
   const ultima = v.vazas[v.vazas.length - 1];
   const antigo = !v.mesa.length && ultima;
   const cartas = v.mesa.length ? v.mesa : ultima ? ultima.cartas : [];
-  const html = cartas.map((m) => `<div class="jogada ${lado(m.seat, seat, v.n)}${antigo && ultima.seat === m.seat ? ' vence' : ''}" style="--g:${giro(m.c)}deg">${carta(m.c, v, 'disabled')}<small>${esc(nomes[m.seat])}</small></div>`).join('');
+  const html = cartas.map((m) => `<div class="jogada ${lado(m.seat, seat, v.n)}${antigo && ultima.seat === m.seat ? ' vence' : ''}" style="--g:${giro(m.c ?? { v: String(m.seat), n: 'x' })}deg">${m.coberta ? '<span class="carta verso"></span>' : carta(m.c, v, 'disabled')}<small>${esc(nomes[m.seat])}${m.coberta ? ' (entornada)' : ''}</small></div>`).join('');
   return `<div class="tombo${antigo ? ' antigo' : ''}">${html || '<p class="vazio">Mesa vazia</p>'}</div>`;
 }
 
@@ -168,7 +203,7 @@ function rodadas(v, eu) {
     const atual = !z && !acabou && i === v.vazas.length;
     const res = z ? (z.venc === 'E' ? 'empate' : z.venc === eu ? 'nos' : 'eles') : '';
     const rotulo = { nos: 'Nós', eles: 'Eles', empate: 'Empate' }[res] ?? (atual ? 'em jogo' : '—');
-    const minis = z ? z.cartas.map((m) => `<span class="${cor(m.c.n)}${z.seat === m.seat ? ' v' : ''}">${m.c.v}${m.c.n}</span>`).join('') : '';
+    const minis = z ? z.cartas.map((m) => (m.coberta ? '<span title="Entornada">?</span>' : `<span class="${cor(m.c.n)}${z.seat === m.seat ? ' v' : ''}">${m.c.v}${m.c.n}</span>`)).join('') : '';
     return `<li class="rod ${res}${atual ? ' atual' : ''}"><b>${i + 1}ª rodada</b><span class="res">${rotulo}</span><span class="minis">${minis}</span></li>`;
   }).join('');
 }
@@ -186,6 +221,7 @@ export function desenhar(el, v, ctx) {
       <b>${esc(nomes[s])}</b><div class="leque">${verso(v.qtd[s])}</div></div>`;
   });
   const meuTurno = v.fase === 'jogar' && v.vez === seat;
+  if (!meuTurno || v.vazas.length < 1) entornando = false;
   // minhaVez inclui responder truco e decidir a mão de onze
   const minhaVez = meuTurno || (v.fase === 'truco' && v.pend.resp === seat) || (v.fase === 'onze' && v.pend.time === seat);
   if (minhaVez && !eraMinhaVez) sininho();
@@ -207,9 +243,13 @@ export function desenhar(el, v, ctx) {
     </div>
     <p class="status${minhaVez ? ' eu' : ''}" role="status">${esc(status(v, ctx))}</p>
     <div class="acoes">${botoes(v, ctx)}</div>
-    <div class="minha${minhaVez ? ' turno' : ''}">${ordenar(v.minha).map((c) => carta(c, v, `draggable="true"${meuTurno ? ' data-j="1"' : ''}`)).join('')}</div>`;
+    <div class="minha${minhaVez ? ' turno' : ''}${entornando ? ' entornando' : ''}">${ordenar(v.minha).map((c, i, a) => cartaMao(c, v, i, a.length, meuTurno, seat)).join('')}</div>`;
 
   ligarMao(el, v, ctx, meuTurno);
+  el.querySelector('.acoes [data-e]')?.addEventListener('click', () => {
+    entornando = !entornando;
+    desenhar(el, v, ctx);
+  });
   el.querySelectorAll('.acoes [data-a]').forEach((b) => {
     if (b.hasAttribute('data-g')) segurar(b, ctx);
     else b.addEventListener('click', () => ctx.agir({ t: b.dataset.a }));
@@ -243,9 +283,11 @@ export const ajuda = `<h3>Como jogar Truco Paulista</h3>
     <li>Só quem aceitou o último aumento pode aumentar de novo.</li>
     <li><b>Mão de onze</b>: com 11 pontos, jogue valendo 3 ou corra (o outro lado ganha 1). Sem truco nessa mão.</li>
     <li>Com 11 a 11, a mão vale 1 e não tem truco. Vence quem chegar a 12.</li>
+    <li><b>Entornar</b>: a partir da 2ª rodada, jogue a carta virada. Ela perde de qualquer carta aberta, mas esconde o que você tem. O outro lado só vê as costas.</li>
   </ul>
   <h4>Dicas da mesa</h4>
   <ul>
+    <li>Na sua vez, cada carta da mão diz o que faz na rodada: <b>Mata</b>, <b>Empata</b> ou <b>Perde</b> contra a carta mais forte da mesa. Manilhas ganham a fita amarela com o nome (Zap, Copeta, Espadilha, Pica-fumo).</li>
     <li>Arraste as cartas da sua mão para reorganizar.</li>
     <li>Passe o mouse sobre uma carta para ver onde ela vai cair.</li>
     <li>Saiu da partida? Volte pelo mesmo link em até 3 minutos para manter o lugar. Depois disso um bot assume.</li>

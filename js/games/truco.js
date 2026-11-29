@@ -6,6 +6,8 @@ const time = (seat) => seat % 2; // assentos alternam: 0,2 = dupla A; 1,3 = dupl
 export const idc = (c) => c.v + c.n;
 export const forca = (c, manilha) =>
   c.v === manilha ? 10 + NAIPES.indexOf(c.n) : VALORES.indexOf(c.v);
+// Carta entornada (jogada virada) perde de qualquer outra.
+const fmesa = (m, manilha) => (m.coberta ? -1 : forca(m.c, manilha));
 
 export const id = 'truco';
 export const nome = 'Truco Paulista';
@@ -79,7 +81,7 @@ export function ganhadorMao(r, mao) {
 }
 
 function fecharVaza(s) {
-  const fs = s.mesa.map((m) => ({ ...m, f: forca(m.c, s.manilha) }));
+  const fs = s.mesa.map((m) => ({ ...m, f: fmesa(m, s.manilha) }));
   const max = Math.max(...fs.map((x) => x.f));
   const top = fs.filter((x) => x.f === max);
   const empate = new Set(top.map((x) => time(x.seat))).size > 1;
@@ -106,7 +108,8 @@ export function agir(s, seat, a) {
       if (s.fase !== 'jogar' || s.vez !== seat) return 'Não é a sua vez.';
       const i = s.maos[seat].findIndex((c) => idc(c) === a.id);
       if (i < 0) return 'Carta inválida.';
-      s.mesa.push({ seat, c: s.maos[seat].splice(i, 1)[0] });
+      if (a.coberta && s.vazas.length < 1) return 'Só dá para entornar a partir da 2ª rodada.';
+      s.mesa.push({ seat, c: s.maos[seat].splice(i, 1)[0], coberta: !!a.coberta });
       if (s.mesa.length < s.n) s.vez = (seat + 1) % s.n;
       else fecharVaza(s);
       return null;
@@ -158,10 +161,13 @@ export function quem(s) {
 }
 
 // O que o assento `seat` pode ver: só a própria mão.
+const oculta = (m, seat) => (m.coberta && m.seat !== seat ? { seat: m.seat, coberta: true, c: null } : m);
+
 export function vista(s, seat) {
   return {
     n: s.n, pts: s.pts, vira: s.vira, manilha: s.manilha, aposta: s.aposta, fase: s.fase,
-    vez: s.vez, dealer: s.dealer, mesa: s.mesa, vazas: s.vazas, minha: s.maos[seat],
+    vez: s.vez, dealer: s.dealer, mesa: s.mesa.map((m) => oculta(m, seat)),
+    vazas: s.vazas.map((z) => ({ ...z, cartas: z.cartas.map((m) => oculta(m, seat)) })), minha: s.maos[seat],
     qtd: s.maos.map((m) => m.length), pend: s.pend, resultado: s.resultado, historico: s.historico, grito: s.grito ?? null, vencedor: s.vencedor,
     semAumento: s.semAumento, podeAumentar: podeAumentar(s, seat), proximo: PROX[s.aposta] ?? null,
     proximoResp: s.pend ? PROX[s.pend.valor] ?? null : null,
@@ -185,10 +191,15 @@ export function bot(s, seat) {
   const ord = [...mao].sort((a, b) => forca(a, m) - forca(b, m));
   let c;
   if (s.mesa.length) {
-    const melhor = s.mesa.reduce((a, b) => (forca(b.c, m) > forca(a.c, m) ? b : a));
-    c = time(melhor.seat) === time(seat)
-      ? ord[0]
-      : ord.find((x) => forca(x, m) > forca(melhor.c, m)) ?? ord[0];
+    const melhor = s.mesa.reduce((a, b) => (fmesa(b, m) > fmesa(a, m) ? b : a));
+    if (time(melhor.seat) === time(seat)) c = ord[0];
+    else {
+      c = ord.find((x) => forca(x, m) > fmesa(melhor, m));
+      if (!c) { // não mata: às vezes entorna a mais fraca para esconder a mão
+        c = ord[0];
+        if (s.vazas.length >= 1 && Math.random() < 0.5) return { t: 'carta', id: idc(c), coberta: true };
+      }
+    }
   } else {
     c = s.vazas.length ? ord[ord.length - 1] : ord[Math.floor(ord.length / 2)];
   }

@@ -46,3 +46,21 @@ test('grito guarda a força limitada entre 0 e 1', () => {
   assert.equal(s.grito.valor, 6); // grito é do valor novo, não do aceito
   assert.equal(T.vista(s, 0).grito.valor, 6);
 });
+
+test('entornar: só da 2ª rodada, perde de tudo e esconde a carta', () => {
+  const s = T.novo(2);
+  const a = T.quem(s);
+  assert.match(T.agir(s, a, { t: 'carta', id: T.idc(s.maos[a][0]), coberta: true }), /2ª rodada/);
+  // 1ª rodada normal
+  T.agir(s, a, { t: 'carta', id: T.idc(s.maos[a][0]) });
+  const b = T.quem(s);
+  T.agir(s, b, { t: 'carta', id: T.idc(s.maos[b][0]) });
+  if (s.fase !== 'jogar') return; // mão já decidida (não ocorre com 1 vaza)
+  const lider = T.quem(s);
+  const outro = 1 - lider;
+  assert.equal(T.agir(s, lider, { t: 'carta', id: T.idc(s.maos[lider][0]), coberta: true }), null);
+  assert.equal(T.vista(s, outro).mesa[0].c, null); // o outro não vê
+  assert.ok(T.vista(s, lider).mesa[0].c); // o dono vê
+  T.agir(s, outro, { t: 'carta', id: T.idc(s.maos[outro][0]) });
+  assert.equal(s.vazas[1].venc, outro % 2); // carta aberta sempre ganha da entornada
+});
