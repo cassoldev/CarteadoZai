@@ -45,9 +45,16 @@ function iniciarHome() {
   $('#nome').value = nomeSalvo();
   const codigo = new URLSearchParams(location.search).get('sala');
   if (codigo) $('#codigo').value = codigo.toUpperCase().slice(0, 8);
+  $('#nome').addEventListener('keydown', (e) => e.key === 'Enter' && codigo && entrarSala());
   $('#form-criar').addEventListener('submit', (e) => { e.preventDefault(); criarSala(); });
   $('#form-entrar').addEventListener('submit', (e) => { e.preventDefault(); entrarSala(); });
   mostrar('home');
+  if (!codigo) return;
+  // Link de convite: entra direto. Sem nome salvo, pede só o nome.
+  $('#home').classList.add('convite');
+  $('#convite').textContent = 'Você foi convidado para a sala ' + $('#codigo').value;
+  if (nomeSalvo()) entrarSala();
+  else $('#nome').focus();
 }
 function lerNome() {
   const nome = limpar($('#nome').value);
@@ -103,9 +110,9 @@ function sync() {
   sala.jogadores.forEach((p, i) => p.conn?.open && p.conn.send({ t: 'estado', e: montar(i) }));
 }
 
-function recusar(conn, msg) {
-  conn.send({ t: 'erro', msg, fatal: true });
-  setTimeout(() => conn.close(), 300);
+function recusar(conn, msg, pedirSenha = false) {
+  conn.send({ t: 'erro', msg, fatal: !pedirSenha, senha: pedirSenha });
+  if (!pedirSenha) setTimeout(() => conn.close(), 300); // com senha, o convidado tenta de novo na mesma conexão
 }
 
 function aoReceber(conn, m) {
@@ -114,7 +121,9 @@ function aoReceber(conn, m) {
     let p = sala.jogadores.find((x) => !x.bot && x.key === m.key);
     if (p) { p.conn = conn; p.offline = null; } // voltou antes dos 3 min
     else {
-      if (sala.senha && m.senha !== sala.senha) return recusar(conn, 'Senha incorreta.');
+      if (sala.senha && m.senha !== sala.senha) {
+        return recusar(conn, m.senha ? 'Senha incorreta.' : 'Esta sala tem senha.', true);
+      }
       if (sala.estado) return recusar(conn, 'A partida já começou.');
       if (sala.jogadores.length >= sala.vagas) return recusar(conn, 'Sala cheia.');
       p = { nome: limpar(m.nome), key: m.key, conn, bot: false };
@@ -225,6 +234,12 @@ function conectar() {
   });
   conn.on('data', (m) => {
     if (m.t === 'estado') { guest.entrou = true; render(m.e); }
+    if (m.t === 'erro' && m.senha) {
+      const s = prompt(m.msg + ' Digite a senha:');
+      if (s === null) return sairDaSala();
+      guest.senha = s;
+      return conn.send({ t: 'entrar', nome: guest.nome, senha: s, key: guest.key });
+    }
     if (m.t === 'erro') {
       aviso(m.msg);
       if (m.fatal) sairDaSala();
@@ -252,6 +267,8 @@ function sairDaSala() {
   $('#offline').hidden = true;
   $('#form-entrar button').disabled = false;
   $('#form-criar button').disabled = false;
+  $('#home').classList.remove('convite');
+  $('#convite').textContent = '';
   history.replaceState(null, '', location.pathname);
   mostrar('home');
 }

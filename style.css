@@ -184,3 +184,8 @@ dialog form { margin-top: 14px; }
   #grito.carregando .gt, #grito.solta .gt { animation-name: grito-sumir; }
   #grito.carregando .gt { animation: none; }
 }
+
+#convite:empty { display: none; }
+#convite { color: var(--ouro); font-weight: 700; }
+#home.convite #form-criar { display: none; }
+#home.convite .duas { grid-template-columns: minmax(260px, 420px); }
