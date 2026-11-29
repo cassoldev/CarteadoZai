@@ -43,5 +43,6 @@ test('grito guarda a força limitada entre 0 e 1', () => {
   assert.equal(s.grito.valor, 3);
   assert.equal(T.agir(s, s.pend.resp, { t: 'aumentar', forca: 'x' }), null);
   assert.equal(s.grito.forca, 0);
-  assert.equal(T.vista(s, 0).grito.valor, 3);
+  assert.equal(s.grito.valor, 6); // grito é do valor novo, não do aceito
+  assert.equal(T.vista(s, 0).grito.valor, 6);
 });

@@ -130,7 +130,7 @@ export function agir(s, seat, a) {
       s.aposta = valor;
       s.ultimoAumento = time(seat);
       s.pend = { de: seat, resp: de, valor: PROX[valor] };
-      s.grito = gritar(seat, valor, a.forca);
+      s.grito = gritar(seat, s.pend.valor, a.forca);
       return null;
     }
     case 'correr':
