@@ -246,15 +246,17 @@ dialog form { margin-top: 14px; }
 }
 .fita small { display: block; font-size: .62rem; font-weight: 600; }
 .cm.man .carta { box-shadow: 0 0 0 3px var(--ouro), 0 0 16px #f5c51877; }
-.cm.perde .carta { opacity: .62; filter: saturate(.5); }
 .chip { min-height: 1.6em; padding: 2px 11px; border-radius: 99px; font-weight: 700; font-size: .8rem; line-height: 1.4; color: var(--suave); background: #ffffff12; }
 .chip:empty { visibility: hidden; }
-.chip.mata { background: var(--ouro); color: #141414; }
-.chip.perde { background: #2b1818; color: #e8685d; }
-.chip.empata { color: var(--texto); background: repeating-linear-gradient(45deg, #ffffff22 0 5px, #ffffff0c 5px 10px); }
 .chip.entornar { color: var(--ouro); background: none; outline: 2px dashed var(--ouro); outline-offset: -2px; }
 .minha.entornando .cm .carta { filter: brightness(.45); }
 button[data-e].ligado { background: var(--ouro); color: #141414; }
 @media (max-width: 560px) { .minha { gap: 6px; } .fita { font-size: .7rem; padding: 2px 6px 1px; } .chip { padding: 2px 7px; font-size: .7rem; } }
 @media (prefers-reduced-motion: reduce) { .cm { transition: none; } }
 button.carta:hover:not(:disabled) { background: var(--papel); }
+
+/* mata / empata / perde: contorno por fora do anel de manilha */
+.cm.mata .carta { outline: 3px solid #35d07f; outline-offset: 4px; }
+.cm.empata .carta { outline: 3px dashed #c9c9d1; outline-offset: 4px; }
+.cm.perde .carta { outline: 3px solid #ef4a4a; outline-offset: 4px; }
+.cm.perde .carta::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #0004; pointer-events: none; }

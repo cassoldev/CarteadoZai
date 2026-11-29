@@ -1,5 +1,5 @@
-import { idc, forca } from './truco.js?v=7';
-import { sininho, somTruco } from '../som.js?v=7';
+import { idc, forca } from './truco.js?v=8';
+import { sininho, somTruco } from '../som.js?v=8';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cor = (n) => (n === '♦' || n === '♥' ? 'verm' : 'preto');
@@ -28,10 +28,11 @@ function veredito(c, v, seat) {
 function cartaMao(c, v, i, total, meuTurno, seat) {
   const man = c.v === v.manilha;
   const r = meuTurno && !entornando ? veredito(c, v, seat) : null;
-  const rotulo = meuTurno && entornando ? ['entornar', 'Entornar'] : r ? [r, ROTULO_VEREDITO[r]] : ['', ''];
+  // mata/empata/perde viram contorno na carta (CSS); só o modo entornar usa texto
+  const rotulo = meuTurno && entornando ? ['entornar', 'Entornar'] : ['', ''];
   const fita = man ? `<span class="fita"><small>Manilha</small>${NOME_MANILHA[c.n]}</span>` : '';
   return `<div class="cm ${r ?? ''}${man ? ' man' : ''}" style="--g:${((i - (total - 1) / 2) * 3).toFixed(1)}deg">
-    ${fita}${carta(c, v, `draggable="true"${meuTurno ? ' data-j="1"' : ''}`)}<span class="chip ${rotulo[0]}">${rotulo[1]}</span></div>`;
+    ${fita}${carta(c, v, `draggable="true"${meuTurno ? ' data-j="1"' : ''}${r ? ` title="${ROTULO_VEREDITO[r]}"` : ''}`)}<span class="chip ${rotulo[0]}">${rotulo[1]}</span></div>`;
 }
 
 // ---- grito de truco ----
@@ -288,7 +289,7 @@ export const ajuda = `<h3>Como jogar Truco Paulista</h3>
   </ul>
   <h4>Dicas da mesa</h4>
   <ul>
-    <li>Na sua vez, cada carta da mão diz o que faz na rodada: <b>Mata</b>, <b>Empata</b> ou <b>Perde</b> contra a carta mais forte da mesa. Manilhas ganham a fita amarela com o nome (Zap, Copeta, Espadilha, Pica-fumo).</li>
+    <li>Na sua vez, o contorno da carta mostra o que ela faz contra a mais forte da mesa: <b>verde</b> mata, <b>tracejado</b> empata e <b>vermelho</b> perde. Sem contorno, seu parceiro já está ganhando (ou você abre a rodada). Manilhas ganham a fita amarela com o nome (Zap, Copeta, Espadilha, Pica-fumo).</li>
     <li>Arraste as cartas da sua mão para reorganizar.</li>
     <li>Passe o mouse sobre uma carta para ver onde ela vai cair.</li>
     <li>Saiu da partida? Volte pelo mesmo link em até 3 minutos para manter o lugar. Depois disso um bot assume.</li>
