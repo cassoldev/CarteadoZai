@@ -78,16 +78,12 @@ function ordenar(mao) {
 function ligarMao(el, v, ctx, meuTurno) {
   const mao = el.querySelector('.minha');
   const fantasma = (c) => {
-    const slot = el.querySelectorAll('.vaza')[v.vazas.length];
-    if (!slot || !meuTurno) return;
-    slot.classList.remove('vazia');
-    slot.insertAdjacentHTML('beforeend', carta(c, v, 'disabled').replace('class="carta', 'class="carta fantasma'));
+    const t = el.querySelector('.tombo');
+    if (!t || !meuTurno) return;
+    t.querySelector('.vazio')?.remove();
+    t.insertAdjacentHTML('beforeend', `<div class="jogada b fantasma" style="--g:${giro(c)}deg">${carta(c, v, 'disabled')}</div>`);
   };
-  const apagar = () => el.querySelectorAll('.fantasma').forEach((f) => {
-    const slot = f.parentElement;
-    f.remove();
-    if (!slot.children.length) slot.classList.add('vazia');
-  });
+  const apagar = () => el.querySelectorAll('.jogada.fantasma').forEach((f) => f.remove());
   mao.querySelectorAll('.carta').forEach((b) => {
     const c = v.minha.find((x) => idc(x) === b.dataset.id);
     b.addEventListener('click', () => meuTurno && ctx.agir({ t: 'carta', id: b.dataset.id }));
@@ -151,10 +147,30 @@ function botoes(v, ctx) {
   return '';
 }
 
-function slotVaza(vz, v, nomes, n) {
-  if (!vz) return '<div class="vaza vazia"></div>';
-  const cartas = vz.cartas.map((m) => `<div class="jogada${vz.seat === m.seat ? ' vence' : ''}">${carta(m.c, v, 'disabled')}<small>${esc(nomes[m.seat])}</small></div>`);
-  return `<div class="vaza">${cartas.join('')}</div>`;
+// Onde a carta de `s` cai na mesa, visto de `seat`: b (eu), t (cima), e (esquerda), d (direita).
+const lado = (s, seat, n) => (n === 2 ? (s === seat ? 'b' : 't') : ['b', 'e', 't', 'd'][(s - seat + n) % n]);
+// Inclinação fixa por carta (não muda a cada redesenho).
+const giro = (c) => [...idc(c)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 97, 0) % 9 * 1.6 - 6.4;
+
+// Mostra a rodada em jogo; ao terminar, as cartas ficam na mesa até alguém jogar a próxima.
+function tombo(v, nomes, seat) {
+  const ultima = v.vazas[v.vazas.length - 1];
+  const antigo = !v.mesa.length && ultima;
+  const cartas = v.mesa.length ? v.mesa : ultima ? ultima.cartas : [];
+  const html = cartas.map((m) => `<div class="jogada ${lado(m.seat, seat, v.n)}${antigo && ultima.seat === m.seat ? ' vence' : ''}" style="--g:${giro(m.c)}deg">${carta(m.c, v, 'disabled')}<small>${esc(nomes[m.seat])}</small></div>`).join('');
+  return `<div class="tombo${antigo ? ' antigo' : ''}">${html || '<p class="vazio">Mesa vazia</p>'}</div>`;
+}
+
+function rodadas(v, eu) {
+  const acabou = v.fase === 'fimMao' || v.fase === 'fim';
+  return [0, 1, 2].map((i) => {
+    const z = v.vazas[i];
+    const atual = !z && !acabou && i === v.vazas.length;
+    const res = z ? (z.venc === 'E' ? 'empate' : z.venc === eu ? 'nos' : 'eles') : '';
+    const rotulo = { nos: 'Nós', eles: 'Eles', empate: 'Empate' }[res] ?? (atual ? 'em jogo' : '—');
+    const minis = z ? z.cartas.map((m) => `<span class="${cor(m.c.n)}${z.seat === m.seat ? ' v' : ''}">${m.c.v}${m.c.n}</span>`).join('') : '';
+    return `<li class="rod ${res}${atual ? ' atual' : ''}"><b>${i + 1}ª rodada</b><span class="res">${rotulo}</span><span class="minis">${minis}</span></li>`;
+  }).join('');
 }
 
 export function desenhar(el, v, ctx) {
@@ -169,7 +185,6 @@ export function desenhar(el, v, ctx) {
     return `<div class="lugar ${posicoes[i]}${turno ? ' turno' : ''}${s % 2 === eu ? ' parceiro' : ''}">
       <b>${esc(nomes[s])}</b><div class="leque">${verso(v.qtd[s])}</div></div>`;
   });
-  const slots = [0, 1, 2].map((i) => slotVaza(i < v.vazas.length ? v.vazas[i] : i === v.vazas.length && v.mesa.length ? { cartas: v.mesa, seat: null } : null, v, nomes, n));
   const meuTurno = v.fase === 'jogar' && v.vez === seat;
   // minhaVez inclui responder truco e decidir a mão de onze
   const minhaVez = meuTurno || (v.fase === 'truco' && v.pend.resp === seat) || (v.fase === 'onze' && v.pend.time === seat);
@@ -184,11 +199,10 @@ export function desenhar(el, v, ctx) {
     <div class="mesa n${n}">
       ${lugares.join('')}
       <div class="centro">
-        <div class="info">
-          <div class="vira"><small>Vira</small>${carta(v.vira, v, 'disabled')}<small>Manilha: ${v.manilha}</small></div>
-          <div class="aposta${v.aposta > 1 ? ' alta' : ''}"><small>Vale</small><b>${v.aposta}</b></div>
-        </div>
-        <div class="vazas">${slots.join('')}</div>
+        <div class="vira"><small>Vira</small>${carta(v.vira, v, 'disabled')}<small>Manilha: ${v.manilha}</small></div>
+        ${tombo(v, nomes, seat)}
+        <div class="aposta${v.aposta > 1 ? ' alta' : ''}"><small>Vale</small><b>${v.aposta}</b></div>
+        <ol class="rodadas">${rodadas(v, eu)}</ol>
       </div>
     </div>
     <p class="status${minhaVez ? ' eu' : ''}" role="status">${esc(status(v, ctx))}</p>

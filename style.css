@@ -94,18 +94,44 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .mesa.n4 .esq .leque .carta, .mesa.n4 .dir .leque .carta { margin: -30px 0 0; }
 .mesa.n4 .esq .leque .carta:first-child, .mesa.n4 .dir .leque .carta:first-child { margin: 0; }
 
-.centro { grid-area: centro; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center;
-  background: #111113; border-radius: 16px; padding: 12px; min-height: 190px; }
-.info { display: grid; gap: 10px; justify-items: center; }
+/* centro da mesa: vira | tombo | vale, e as rodadas embaixo */
+.centro {
+  grid-area: centro; display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: 'vira tombo vale' 'rodadas rodadas rodadas';
+  gap: 10px 14px; align-items: center; background: #111113; border-radius: 16px; padding: 12px;
+}
+.vira { grid-area: vira; } .aposta { grid-area: vale; } .rodadas { grid-area: rodadas; }
 .vira, .aposta { display: grid; gap: 3px; justify-items: center; text-align: center; font-size: .75rem; color: var(--suave); }
 .aposta b { font: 2rem/1 'Alfa Slab One', serif; color: var(--papel); }
 .aposta.alta b { color: var(--ouro); }
-.vazas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.vaza { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 6px; background: #ffffff0d; border-radius: 10px; min-height: 100px; }
-.vaza.vazia { border: 2px dashed #ffffff22; background: none; }
-.jogada { display: grid; justify-items: center; gap: 2px; font-size: .68rem; color: var(--suave); }
-.jogada .carta { --cw: 44px; }
-.jogada.vence .carta { box-shadow: 0 0 0 3px var(--ouro); }
+
+/* tombo: cada carta cai do lado de quem jogou, com uma inclinação leve */
+.tombo { grid-area: tombo; position: relative; height: 210px; border-radius: 50%/40%; background: radial-gradient(closest-side, #ffffff0f, transparent); }
+.tombo .vazio { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--suave); font-size: .85rem; }
+.jogada { position: absolute; display: grid; justify-items: center; gap: 2px; font-size: .68rem; color: var(--suave);
+  translate: -50% -50%; rotate: var(--g, 0deg); }
+.jogada .carta { --cw: 58px; }
+.jogada.b { left: 50%; top: 70%; } .jogada.t { left: 50%; top: 30%; }
+.jogada.e { left: 24%; top: 50%; } .jogada.d { left: 76%; top: 50%; }
+.jogada.vence .carta { box-shadow: 0 0 0 3px var(--ouro), 0 0 16px #f5c51888; }
+.jogada.vence { z-index: 1; }
+.jogada.fantasma { opacity: .5; pointer-events: none; z-index: 2; }
+.tombo.antigo .jogada:not(.vence) { opacity: .6; }
+
+/* rodadas: três plaquinhas com o resultado e as cartas jogadas */
+.rodadas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rod { display: grid; gap: 2px; justify-items: center; padding: 6px 4px; border-radius: 10px; border: 2px dashed #ffffff24; font-size: .8rem; color: var(--suave); }
+.rod b { font-weight: 600; font-size: .75rem; }
+.rod .res { font: 1rem/1.1 'Alfa Slab One', serif; }
+.rod .minis { display: flex; gap: 3px; min-height: 1.4em; }
+.rod .minis span { background: var(--papel); color: var(--tinta); border-radius: 4px; padding: 0 4px; font-weight: 700; font-size: .75rem; line-height: 1.4; }
+.rod .minis span.verm { color: var(--verm); }
+.rod .minis span.v { outline: 2px solid var(--ouro); }
+.rod.nos { border: 2px solid var(--ouro); background: #f5c51826; color: var(--texto); }
+.rod.nos .res { color: var(--ouro); }
+.rod.eles { border: 2px solid #5a5a63; background: #ffffff0f; color: var(--texto); }
+.rod.empate { border: 2px solid #5a5a63; background: repeating-linear-gradient(45deg, transparent 0 6px, #ffffff0d 6px 12px); }
+.rod.atual { border: 2px solid var(--ouro); color: var(--texto); }
+.rod.atual .res { color: var(--ouro); }
 
 .acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 48px; }
 .minha { display: flex; justify-content: center; gap: 10px; margin-top: 14px; padding: 10px; border-radius: 14px; }
@@ -121,7 +147,6 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 }
 .carta.verm { color: var(--verm); }
 .carta:disabled { opacity: 1; cursor: default; }
-.carta.fantasma { --cw: 44px; opacity: .45; pointer-events: none; }
 .minha .carta[data-j] { cursor: grab; }
 .minha .carta.arrastando { opacity: .4; }
 .minha .carta.alvo { box-shadow: -6px 0 0 var(--ouro), 0 2px 5px #0006; }
@@ -137,10 +162,10 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 @media (max-width: 560px) {
   .minha .carta { --cw: 68px; }
   .mesa.n4 { grid-template-columns: 64px 1fr 64px; }
-  .centro { grid-template-columns: 1fr; }
-  .info { grid-auto-flow: column; justify-content: center; }
-  .vaza { min-height: 80px; }
-  .jogada .carta { --cw: 34px; }
+  .centro { grid-template-columns: 1fr 1fr; grid-template-areas: 'vira vale' 'tombo tombo' 'rodadas rodadas'; }
+  .tombo { height: 200px; }
+  .jogada .carta { --cw: 46px; }
+  .rod .minis span { font-size: .68rem; padding: 0 3px; }
 }
 @media (prefers-reduced-motion: reduce) { .carta { transition: none; } }
 
