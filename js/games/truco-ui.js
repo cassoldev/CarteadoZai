@@ -1,5 +1,5 @@
-import { idc, forca } from './truco.js?v=6';
-import { sininho } from '../som.js?v=6';
+import { idc, forca } from './truco.js?v=7';
+import { sininho, somTruco } from '../som.js?v=7';
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cor = (n) => (n === '♦' || n === '♥' ? 'verm' : 'preto');
@@ -88,6 +88,7 @@ function tocarGrito(v, nomes) {
   if (g && g.id !== ultimoGrito) {
     ultimoGrito = g.id;
     soltarGrito(rotuloAposta[g.valor], g.forca, `${nomes[g.seat]} pediu`);
+    somTruco(g.forca, g.valor);
   }
 }
 
