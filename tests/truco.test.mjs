@@ -88,3 +88,29 @@ test('mão de ferro (11 a 11) e jogo de 2 jogadores: ninguém vê cartas do parc
   dois.pts = [11, 0]; dois.fase = 'fimMao'; T.proxima(dois);
   assert.equal(T.vista(dois, 0).parceiro, null);
 });
+
+test('mão de onze: se a dupla do 11 decide jogar, a outra dupla também vê as cartas do parceiro', () => {
+  const s = T.novo(4);
+  s.pts = [11, 3];
+  s.fase = 'fimMao';
+  T.proxima(s);
+  assert.equal(T.vista(s, 1).parceiro, null); // enquanto decidem, só a dupla do 11 vê
+  assert.equal(T.agir(s, 0, { t: 'jogar' }), null);
+  assert.equal(s.fase, 'jogar');
+  const v1 = T.vista(s, 1), v3 = T.vista(s, 3);
+  assert.equal(v1.parceiro.seat, 3);
+  assert.deepEqual(v1.parceiro.cartas, s.maos[3]);
+  assert.equal(v3.parceiro.seat, 1);
+  assert.equal(T.vista(s, 0).parceiro.seat, 2); // a dupla do 11 continua vendo
+});
+
+test('mão de onze: se a dupla do 11 corre, a outra dupla nunca chega a ver as cartas', () => {
+  const s = T.novo(4);
+  s.pts = [11, 3];
+  s.fase = 'fimMao';
+  T.proxima(s);
+  assert.equal(T.agir(s, 0, { t: 'correr' }), null);
+  assert.equal(T.vista(s, 1).parceiro, null);
+  T.proxima(s); // próxima mão: a dupla 0 segue com 11, e a outra dupla ainda não vê nada
+  assert.equal(T.vista(s, 1).parceiro, null);
+});

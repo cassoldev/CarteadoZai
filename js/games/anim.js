@@ -1,6 +1,6 @@
 // Animação de compra e descarte: uma cópia da carta "voa" da origem até o destino.
 // A tela é redesenhada a cada jogada, então o voo é um elemento solto no <body>.
-import { carta } from './cartas-ui.js?v=21';
+import { carta } from './cartas-ui.js?v=22';
 
 export const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const VERSO = '<span class="carta verso"></span>';

@@ -1,6 +1,6 @@
-import { idc, forca } from './truco.js?v=21';
-import { sininho, somTruco } from '../som.js?v=21';
-import { esc, cor, NOME_MANILHA, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=21';
+import { idc, forca } from './truco.js?v=22';
+import { sininho, somTruco } from '../som.js?v=22';
+import { esc, cor, NOME_MANILHA, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=22';
 
 // ---- mão: manilha, mata/perde e entornar ----
 const ROTULO_VEREDITO = { mata: 'Mata', empata: 'Empata', perde: 'Perde', junto: 'Parceiro vence' };
@@ -249,7 +249,7 @@ export const ajuda = `<h3>Como jogar Truco Paulista</h3>
     <li>A mão tem até 3 vazas. Quem ganha 2 leva a mão. Se a primeira empata, quem ganhar a segunda leva; se a segunda empata, vale a primeira.</li>
     <li>A mão vale 1 ponto. Na sua vez, peça <b>Truco</b> (3), depois Seis, Nove e Doze. O outro lado aceita, corre (você ganha o valor anterior) ou aumenta.</li>
     <li>Só quem aceitou o último aumento pode aumentar de novo.</li>
-    <li><b>Mão de onze</b>: com 11 pontos, jogue valendo 3 ou corra (o outro lado ganha 1). Sem truco nessa mão. Com 4 jogadores, a dupla do 11 vê as cartas um do outro para decidir; o outro lado não vê nada.</li>
+    <li><b>Mão de onze</b>: com 11 pontos, jogue valendo 3 ou corra (o outro lado ganha 1). Sem truco nessa mão. Com 4 jogadores, a dupla do 11 vê as cartas um do outro para decidir. Se decidir jogar, a outra dupla também passa a ver as cartas um do outro.</li>
     <li>Com 11 a 11, a mão vale 1 e não tem truco. Vence quem chegar a 12.</li>
     <li><b>Entornar</b>: a partir da 2ª rodada, jogue a carta virada. Ela perde de qualquer carta aberta, mas esconde o que você tem. O outro lado só vê as costas.</li>
   </ul>
