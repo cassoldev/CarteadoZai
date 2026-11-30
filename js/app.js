@@ -1,9 +1,11 @@
-import * as truco from './games/truco.js?v=8';
-import * as trucoUi from './games/truco-ui.js?v=8';
-import { mudo, alternarMudo } from './som.js?v=8';
+import * as truco from './games/truco.js?v=9';
+import * as trucoUi from './games/truco-ui.js?v=9';
+import * as fdp from './games/fdp.js?v=9';
+import * as fdpUi from './games/fdp-ui.js?v=9';
+import { mudo, alternarMudo } from './som.js?v=9';
 
 // Para adicionar um jogo: criar o motor (novo, agir, quem, bot, vista, proxima) e a UI (desenhar) e registrar aqui.
-const JOGOS = { truco: { ...truco, ui: trucoUi } };
+const JOGOS = { truco: { ...truco, ui: trucoUi }, fdp: { ...fdp, ui: fdpUi } };
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -38,6 +40,7 @@ function nomeSalvo() {
 function preencherVagas() {
   const j = JOGOS[$('#jogo-sel').value];
   $('#vagas-sel').innerHTML = j.vagas.map((n) => `<option value="${n}">${n} jogadores</option>`).join('');
+  $('#vagas-sel').value = j.vagasPadrao ?? j.vagas[0];
 }
 function iniciarHome() {
   $('#jogo-sel').innerHTML = Object.values(JOGOS).map((j) => `<option value="${j.id}">${esc(j.nome)}</option>`).join('');
@@ -177,7 +180,7 @@ function andar() {
   const s = sala.estado;
   if (!s || s.fase === 'fim') return;
   if (s.fase === 'fimMao') {
-    sala.timer = setTimeout(() => { J.proxima(s); sync(); andar(); }, 3000);
+    sala.timer = setTimeout(() => { J.proxima(s); sync(); andar(); }, J.pausa ?? 3000);
     return;
   }
   const seat = J.quem(s);
@@ -308,7 +311,7 @@ function renderLobby(e) {
   const souHost = !guest;
   const lugares = Array.from({ length: e.vagas }, (_, i) => {
     const p = e.jogadores[i];
-    const dupla = e.vagas === 4 ? `<small>Dupla ${i % 2 ? 'B' : 'A'}</small>` : '';
+    const dupla = J.duplas && e.vagas === 4 ? `<small>Dupla ${i % 2 ? 'B' : 'A'}</small>` : '';
     if (!p) return `<li class="vago">${dupla}<span>Vaga livre</span></li>`;
     const tirar = souHost && p.bot ? `<button class="mini" data-host="tirar:${i}">Tirar</button>` : '';
     return `<li class="${i === e.seat ? 'eu' : ''}">${dupla}<span>${esc(p.nome)}${i === 0 ? ' (anfitrião)' : ''}</span>${tirar}</li>`;
@@ -323,7 +326,7 @@ function renderLobby(e) {
       ? `<div class="linha">${cheio ? '' : '<button data-host="bot">+ Adicionar bot</button>'}
          <button class="alto" data-host="iniciar" ${cheio ? '' : 'disabled'}>Iniciar partida</button></div>`
       : '<p class="status">Aguardando o anfitrião iniciar…</p>'}
-    ${e.vagas === 4 ? '<p class="dica">Parceiros se sentam frente a frente: assentos 1 e 3, 2 e 4.</p>' : ''}`;
+    ${J.duplas && e.vagas === 4 ? '<p class="dica">Parceiros se sentam frente a frente: assentos 1 e 3, 2 e 4.</p>' : ''}`;
 }
 
 function renderJogo(e) {

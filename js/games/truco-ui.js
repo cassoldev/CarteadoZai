@@ -1,16 +1,8 @@
-import { idc, forca } from './truco.js?v=8';
-import { sininho, somTruco } from '../som.js?v=8';
+import { idc, forca } from './truco.js?v=9';
+import { sininho, somTruco } from '../som.js?v=9';
+import { esc, cor, NOME_MANILHA, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=9';
 
-const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const cor = (n) => (n === '♦' || n === '♥' ? 'verm' : 'preto');
-
-function carta(c, v, atributos = '') {
-  const man = c.v === v.manilha ? ' manilha' : '';
-  return `<button class="carta ${cor(c.n)}${man}" data-id="${idc(c)}" ${atributos}>
-    <span class="r">${c.v}</span><span class="n">${c.n}</span><span class="g">${c.n}</span></button>`;
-}
 // ---- mão: manilha, mata/perde e entornar ----
-const NOME_MANILHA = { '♣': 'Zap', '♥': 'Copeta', '♠': 'Espadilha', '♦': 'Pica-fumo' };
 const ROTULO_VEREDITO = { mata: 'Mata', empata: 'Empata', perde: 'Perde', junto: 'Parceiro vence' };
 let entornando = false; // próxima carta sai virada (a partir da 2ª rodada)
 const fm = (m, v) => (m.coberta ? -1 : forca(m.c, v.manilha)); // entornada perde de tudo
@@ -93,49 +85,24 @@ function tocarGrito(v, nomes) {
   }
 }
 
-// Ordem da mão escolhida pelo jogador (só local, não vai para o servidor).
-let ordem = [];
-function ordenar(mao) {
-  const ids = mao.map(idc);
-  ordem = ordem.filter((i) => ids.includes(i));
-  ids.forEach((i) => ordem.includes(i) || ordem.push(i));
-  return [...mao].sort((a, b) => ordem.indexOf(idc(a)) - ordem.indexOf(idc(b)));
-}
-
 function ligarMao(el, v, ctx, meuTurno) {
-  const mao = el.querySelector('.minha');
   const fantasma = (c) => {
     const t = el.querySelector('.tombo');
     if (!t || !meuTurno) return;
     t.querySelector('.vazio')?.remove();
     t.insertAdjacentHTML('beforeend', `<div class="jogada b fantasma" style="--g:${giro(c)}deg">${entornando ? '<span class="carta verso"></span>' : carta(c, v, 'disabled')}</div>`);
   };
-  const apagar = () => el.querySelectorAll('.jogada.fantasma').forEach((f) => f.remove());
-  mao.querySelectorAll('.carta').forEach((b) => {
-    const c = v.minha.find((x) => idc(x) === b.dataset.id);
-    b.addEventListener('click', () => {
+  ligarCartas(el.querySelector('.minha'), {
+    achar: (id) => v.minha.find((x) => idc(x) === id),
+    jogar: (id) => {
       if (!meuTurno) return;
       const coberta = entornando;
       entornando = false;
-      ctx.agir(coberta ? { t: 'carta', id: b.dataset.id, coberta: true } : { t: 'carta', id: b.dataset.id });
-    });
-    b.addEventListener('mouseenter', () => fantasma(c));
-    b.addEventListener('focus', () => fantasma(c));
-    b.addEventListener('mouseleave', apagar);
-    b.addEventListener('blur', apagar);
-    b.addEventListener('dragstart', (e) => { apagar(); e.dataTransfer.setData('text/plain', b.dataset.id); b.classList.add('arrastando'); });
-    b.addEventListener('dragend', () => b.classList.remove('arrastando'));
-    b.addEventListener('dragover', (e) => { e.preventDefault(); b.classList.add('alvo'); });
-    b.addEventListener('dragleave', () => b.classList.remove('alvo'));
-    b.addEventListener('drop', (e) => {
-      e.preventDefault();
-      const de = e.dataTransfer.getData('text/plain');
-      if (de && de !== b.dataset.id) {
-        ordem = ordem.filter((i) => i !== de);
-        ordem.splice(ordem.indexOf(b.dataset.id), 0, de);
-        desenhar(el, v, ctx);
-      }
-    });
+      ctx.agir(coberta ? { t: 'carta', id, coberta: true } : { t: 'carta', id });
+    },
+    fantasma,
+    apagar: () => el.querySelectorAll('.jogada.fantasma').forEach((f) => f.remove()),
+    redesenhar: () => desenhar(el, v, ctx),
   });
 }
 
@@ -186,9 +153,6 @@ function botoes(v, ctx) {
 
 // Onde a carta de `s` cai na mesa, visto de `seat`: b (eu), t (cima), e (esquerda), d (direita).
 const lado = (s, seat, n) => (n === 2 ? (s === seat ? 'b' : 't') : ['b', 'e', 't', 'd'][(s - seat + n) % n]);
-// Inclinação fixa por carta (não muda a cada redesenho).
-const giro = (c) => [...idc(c)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 97, 0) % 9 * 1.6 - 6.4;
-
 // Mostra a rodada em jogo; ao terminar, as cartas ficam na mesa até alguém jogar a próxima.
 function tombo(v, nomes, seat) {
   const ultima = v.vazas[v.vazas.length - 1];

@@ -260,3 +260,22 @@ button.carta:hover:not(:disabled) { background: var(--papel); }
 .cm.empata .carta { outline: 3px dashed #c9c9d1; outline-offset: 4px; }
 .cm.perde .carta { outline: 3px solid #ef4a4a; outline-offset: 4px; }
 .cm.perde .carta::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #0004; pointer-events: none; }
+
+/* Filha da Puta: jogadores, vidas e tombo em fluxo */
+.jogs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 8px; }
+.jog { position: relative; display: grid; gap: 2px; justify-items: center; min-width: 118px; padding: 8px 10px; border-radius: 12px; background: #ffffff0d; border: 2px solid transparent; font-size: .85rem; }
+.jog small { color: var(--suave); }
+.jog.eu b { color: var(--ouro); }
+.jog.fora { opacity: .45; }
+.jog .vidas i { font-style: normal; letter-spacing: 1px; }
+.jog .vidas i.cheio { color: var(--verm); }
+.jog .vidas i.vazio { color: #ffffff3a; }
+.jog .aberta .carta { --cw: 42px; }
+.jog.turno { border-color: var(--ouro); animation: brilhoVez 1.8s ease-in-out infinite; }
+.jog.turno::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, transparent 35%, #f5c51833 50%, transparent 65%); background-size: 250% 100%; animation: reflexoVez 3.2s linear infinite; }
+.tombo.fluxo { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 12px 10px; height: auto; min-height: 150px; padding: 8px; border-radius: 16px; background: radial-gradient(closest-side, #ffffff0f, transparent); }
+.tombo.fluxo .vazio { position: static; }
+.jogada.fluxo { position: relative; translate: none; }
+button.carta.verso:hover:not(:disabled) { background: repeating-linear-gradient(45deg, #17171a 0 3px, var(--ouro) 3px 6px); }
+dialog tr.fora { opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .jog.turno { animation: none; box-shadow: 0 0 12px #f5c51866; } .jog.turno::before { display: none; } }

@@ -12,6 +12,7 @@ const fmesa = (m, manilha) => (m.coberta ? -1 : forca(m.c, manilha));
 export const id = 'truco';
 export const nome = 'Truco Paulista';
 export const vagas = [2, 4];
+export const duplas = true;
 
 function embaralhar() {
   const d = [];

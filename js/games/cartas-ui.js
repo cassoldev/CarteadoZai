@@ -1,0 +1,48 @@
+// Peças de interface compartilhadas pelos jogos de baralho (carta, mão arrastável, preview).
+import { idc } from './truco.js?v=9';
+
+export const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const cor = (n) => (n === '♦' || n === '♥' ? 'verm' : 'preto');
+export const NOME_MANILHA = { '♣': 'Zap', '♥': 'Copeta', '♠': 'Espadilha', '♦': 'Pica-fumo' };
+
+export function carta(c, v, atributos = '') {
+  const man = c.v === v.manilha ? ' manilha' : '';
+  return `<button class="carta ${cor(c.n)}${man}" data-id="${idc(c)}" ${atributos}>
+    <span class="r">${c.v}</span><span class="n">${c.n}</span><span class="g">${c.n}</span></button>`;
+}
+
+// Inclinação fixa por carta (não muda a cada redesenho).
+export const giro = (c) => [...idc(c)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 97, 0) % 9 * 1.6 - 6.4;
+
+// Ordem da mão escolhida pelo jogador (só local, não vai para o servidor).
+let ordem = [];
+export function ordenar(mao) {
+  const ids = mao.map(idc);
+  ordem = ordem.filter((i) => ids.includes(i));
+  ids.forEach((i) => ordem.includes(i) || ordem.push(i));
+  return [...mao].sort((a, b) => ordem.indexOf(idc(a)) - ordem.indexOf(idc(b)));
+}
+
+// Liga clique, preview ao passar o mouse e arrastar para reorganizar nas cartas de `mao`.
+export function ligarCartas(mao, { achar, jogar, fantasma, apagar, redesenhar }) {
+  mao.querySelectorAll('.carta').forEach((b) => {
+    b.addEventListener('click', () => jogar(b.dataset.id));
+    b.addEventListener('mouseenter', () => fantasma(achar(b.dataset.id)));
+    b.addEventListener('focus', () => fantasma(achar(b.dataset.id)));
+    b.addEventListener('mouseleave', apagar);
+    b.addEventListener('blur', apagar);
+    b.addEventListener('dragstart', (e) => { apagar(); e.dataTransfer.setData('text/plain', b.dataset.id); b.classList.add('arrastando'); });
+    b.addEventListener('dragend', () => b.classList.remove('arrastando'));
+    b.addEventListener('dragover', (e) => { e.preventDefault(); b.classList.add('alvo'); });
+    b.addEventListener('dragleave', () => b.classList.remove('alvo'));
+    b.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const de = e.dataTransfer.getData('text/plain');
+      if (de && de !== b.dataset.id) {
+        ordem = ordem.filter((i) => i !== de);
+        ordem.splice(ordem.indexOf(b.dataset.id), 0, de);
+        redesenhar();
+      }
+    });
+  });
+}
