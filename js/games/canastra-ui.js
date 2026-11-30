@@ -1,8 +1,8 @@
-import { sininho } from '../som.js?v=22';
-import { capturar, guardar, animarPilhas } from './anim.js?v=22';
-import { NAIPES } from './truco.js?v=22';
-import { esc, carta, ordenar, ligarCartas, definirOrdem } from './cartas-ui.js?v=22';
-import { analisar, RANKS, ALVO } from './canastra.js?v=22';
+import { sininho } from '../som.js?v=24';
+import { capturar, guardar, animarPilhas } from './anim.js?v=24';
+import { NAIPES } from './truco.js?v=24';
+import { esc, carta, ordenar, ligarCartas, definirOrdem } from './cartas-ui.js?v=24';
+import { analisar, RANKS, ALVO } from './canastra.js?v=24';
 
 let eraMinhaVez = false;
 const sel = new Set(); // cartas escolhidas na mão (ids)

@@ -1,5 +1,5 @@
 // Peças de interface compartilhadas pelos jogos de baralho (carta, mão arrastável, preview).
-import { idc } from './truco.js?v=22';
+import { idc } from './truco.js?v=24';
 
 export const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const cor = (n) => (n === '♦' || n === '♥' ? 'verm' : 'preto');

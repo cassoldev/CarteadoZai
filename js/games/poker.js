@@ -1,6 +1,6 @@
 // Poker (Texas Hold'em e Omaha, no-limit): lógica pura, sem DOM. Roda só no anfitrião.
 // Os dois formatos compartilham este motor; só mudam as cartas da mão e como se monta a melhor mão.
-import { NAIPES } from './truco.js?v=22';
+import { NAIPES } from './truco.js?v=24';
 
 export const nome = 'Poker';
 export const vagas = [2, 3, 4, 5, 6, 7, 8, 9];

@@ -414,3 +414,22 @@ button.ligado { outline: 3px solid var(--ouro); outline-offset: 3px; }
 .pote.pago b, .pote.pago .pilha-fichas { opacity: .4; }
 .ganho-flutua { position: fixed; z-index: 31; pointer-events: none; padding: 2px 12px; border-radius: 99px; background: var(--ouro); color: #141414; font: 1.1rem/1.4 'Alfa Slab One', serif; box-shadow: 0 3px 10px #000a; }
 .leque.aberta { gap: 4px; } .leque.aberta .carta { --cw: 46px; margin-left: 0; box-shadow: 0 0 0 2px var(--ouro), 0 2px 5px #0006; } .mesa.n4 .lugar.topo small { color: var(--ouro); }
+
+/* Escopa 15: mesa com cartas escolhíveis, selo de valor e mão com captura em verde */
+.mesa-escopa { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-content: center; min-height: 140px; padding: 14px; border-radius: 16px; background: radial-gradient(closest-side, #ffffff0f, transparent); grid-column: 1 / -1; }
+.centro > .mesa-escopa { grid-column: 1 / -1; }
+.mesa-escopa .vazio { margin: 0; align-self: center; color: var(--suave); }
+.cmesa .carta { --cw: 60px; }
+.cmesa .carta:not(:disabled) { cursor: pointer; }
+.cmesa.sel { translate: 0 -10px; }
+.cmesa.sel .carta { box-shadow: 0 0 0 3px var(--ouro), 0 6px 12px #0008; }
+.cmesa.dica:not(.sel) .carta { outline: 3px solid #35d07f; outline-offset: 3px; }
+.carta[data-valor]::after { content: attr(data-valor); position: absolute; left: 7%; bottom: 6%; display: grid; place-items: center; width: calc(var(--cw) * .32); height: calc(var(--cw) * .32); border-radius: 50%; background: #141414; color: var(--ouro); font: 700 calc(var(--cw) * .2)/1 Figtree, sans-serif; }
+.minha.escopa { align-items: flex-end; flex-wrap: wrap; gap: 8px; }
+.minha.escopa .carta { --cw: 72px; }
+.minha.escopa .cm { rotate: none; padding-top: 14px; gap: 0; }
+.minha.escopa .cm.cap .carta { outline: 3px solid #35d07f; outline-offset: 3px; }
+.minha.escopa .cm.arm { translate: 0 -14px; }
+.minha.escopa .cm.arm .carta { box-shadow: 0 0 0 3px var(--ouro), 0 6px 12px #0008; outline: none; }
+.pilhas-escopa { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; margin: 8px 0 0; color: var(--suave); font-size: .85rem; }
+@media (max-width: 560px) { .cmesa .carta { --cw: 48px; } .minha.escopa .carta { --cw: 56px; } }
