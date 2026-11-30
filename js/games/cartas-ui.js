@@ -1,5 +1,5 @@
 // Peças de interface compartilhadas pelos jogos de baralho (carta, mão arrastável, preview).
-import { idc } from './truco.js?v=19';
+import { idc } from './truco.js?v=20';
 
 export const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const cor = (n) => (n === '♦' || n === '♥' ? 'verm' : 'preto');
@@ -26,26 +26,62 @@ export function ordenar(mao) {
 }
 
 // Liga clique, preview ao passar o mouse e arrastar para reorganizar nas cartas de `mao`.
+// Ao soltar, o lado do alvo decide: metade esquerda coloca antes, metade direita coloca depois.
 export function ligarCartas(mao, { achar, jogar, fantasma, apagar, redesenhar }) {
-  mao.querySelectorAll('.carta').forEach((b) => {
+  const cartas = [...mao.querySelectorAll('.carta')];
+  const limpar = () => cartas.forEach((x) => x.classList.remove('alvo-esq', 'alvo-dir'));
+  const lado = (b, x) => { const r = b.getBoundingClientRect(); return x < r.left + r.width / 2 ? 'esq' : 'dir'; };
+  // carta mais perto do ponteiro (para soltar no espaço entre ou depois das cartas)
+  const maisPerto = (x) => cartas.reduce((m, b) => {
+    const r = b.getBoundingClientRect();
+    const d = Math.abs(x - (r.left + r.width / 2));
+    return !m || d < m.d ? { b, d } : m;
+  }, null)?.b;
+  const soltar = (de, alvo, ondeFica) => {
+    if (!de || !alvo || de === alvo.dataset.id) return;
+    ordem = ordem.filter((i) => i !== de);
+    const idx = ordem.indexOf(alvo.dataset.id);
+    if (idx < 0) return;
+    ordem.splice(ondeFica === 'dir' ? idx + 1 : idx, 0, de);
+    redesenhar();
+  };
+  cartas.forEach((b) => {
     b.addEventListener('click', () => jogar(b.dataset.id));
     b.addEventListener('mouseenter', () => fantasma(achar(b.dataset.id)));
     b.addEventListener('focus', () => fantasma(achar(b.dataset.id)));
     b.addEventListener('mouseleave', apagar);
     b.addEventListener('blur', apagar);
     b.addEventListener('dragstart', (e) => { apagar(); e.dataTransfer.setData('text/plain', b.dataset.id); b.classList.add('arrastando'); });
-    b.addEventListener('dragend', () => b.classList.remove('arrastando'));
-    b.addEventListener('dragover', (e) => { e.preventDefault(); b.classList.add('alvo'); });
-    b.addEventListener('dragleave', () => b.classList.remove('alvo'));
+    b.addEventListener('dragend', () => { b.classList.remove('arrastando'); limpar(); });
+    b.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      limpar();
+      b.classList.add(lado(b, e.clientX) === 'esq' ? 'alvo-esq' : 'alvo-dir');
+    });
+    b.addEventListener('dragleave', () => b.classList.remove('alvo-esq', 'alvo-dir'));
     b.addEventListener('drop', (e) => {
       e.preventDefault();
-      const de = e.dataTransfer.getData('text/plain');
-      if (de && de !== b.dataset.id) {
-        ordem = ordem.filter((i) => i !== de);
-        ordem.splice(ordem.indexOf(b.dataset.id), 0, de);
-        redesenhar();
-      }
+      e.stopPropagation();
+      const onde = lado(b, e.clientX);
+      limpar();
+      soltar(e.dataTransfer.getData('text/plain'), b, onde);
     });
+  });
+  // soltar no espaço vazio da mão (antes da primeira ou depois da última carta)
+  mao.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    limpar();
+    const b = maisPerto(e.clientX);
+    if (b) b.classList.add(lado(b, e.clientX) === 'esq' ? 'alvo-esq' : 'alvo-dir');
+  });
+  mao.addEventListener('dragleave', (e) => { if (!mao.contains(e.relatedTarget)) limpar(); });
+  mao.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const b = maisPerto(e.clientX);
+    const onde = b ? lado(b, e.clientX) : 'dir';
+    limpar();
+    soltar(e.dataTransfer.getData('text/plain'), b, onde);
   });
 }
 

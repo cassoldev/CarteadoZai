@@ -149,7 +149,8 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .carta:disabled { opacity: 1; cursor: default; }
 .minha .carta[data-j] { cursor: grab; }
 .minha .carta.arrastando { opacity: .4; }
-.minha .carta.alvo { box-shadow: -6px 0 0 var(--ouro), 0 2px 5px #0006; }
+.minha .carta.alvo-esq { box-shadow: -6px 0 0 var(--ouro), 0 2px 5px #0006; }
+.minha .carta.alvo-dir { box-shadow: 6px 0 0 var(--ouro), 0 2px 5px #0006; }
 .carta .r { position: absolute; top: 5%; left: 9%; font-size: calc(var(--cw) * .3); line-height: 1; }
 .carta .n { position: absolute; top: 31%; left: 10%; font-size: calc(var(--cw) * .22); line-height: 1; }
 .carta .g { position: absolute; right: 10%; bottom: 6%; font-size: calc(var(--cw) * .5); line-height: 1; }
