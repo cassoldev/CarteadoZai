@@ -1,6 +1,6 @@
-import { idc, forca } from './truco.js?v=20';
-import { sininho, somTruco } from '../som.js?v=20';
-import { esc, cor, NOME_MANILHA, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=20';
+import { idc, forca } from './truco.js?v=21';
+import { sininho, somTruco } from '../som.js?v=21';
+import { esc, cor, NOME_MANILHA, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=21';
 
 // ---- mão: manilha, mata/perde e entornar ----
 const ROTULO_VEREDITO = { mata: 'Mata', empata: 'Empata', perde: 'Perde', junto: 'Parceiro vence' };
@@ -126,7 +126,7 @@ function status(v, ctx) {
   }
   if (v.fase === 'onze') {
     return v.pend.time === seat
-      ? 'Mão de onze: jogar valendo 3 ou correr?'
+      ? `Mão de onze${v.parceiro ? ': veja as cartas do seu parceiro.' : ':'} Jogar valendo 3 ou correr?`
       : `Mão de onze: ${nomes[v.pend.time]} decide se joga.`;
   }
   return v.vez === seat ? 'Sua vez.' : `Vez de ${nomes[v.vez]}.`;
@@ -184,7 +184,9 @@ export function desenhar(el, v, ctx) {
   const lugares = outros.map((s, i) => {
     const turno = (v.fase === 'jogar' && v.vez === s) || (v.fase === 'truco' && v.pend.resp === s) || (v.fase === 'onze' && v.pend.time === s);
     return `<div class="lugar ${posicoes[i]}${turno ? ' turno' : ''}${s % 2 === eu ? ' parceiro' : ''}">
-      <b>${esc(nomes[s])}</b><div class="leque">${verso(v.qtd[s])}</div></div>`;
+      <b>${esc(nomes[s])}</b>${v.parceiro?.seat === s
+        ? `<div class="leque aberta" title="Mão de onze: você vê as cartas do seu parceiro">${v.parceiro.cartas.map((c) => carta(c, v, 'disabled tabindex="-1"')).join('')}</div><small>Cartas do parceiro</small>`
+        : `<div class="leque">${verso(v.qtd[s])}</div>`}</div>`;
   });
   const meuTurno = v.fase === 'jogar' && v.vez === seat;
   if (!meuTurno || v.vazas.length < 1) entornando = false;
@@ -247,7 +249,7 @@ export const ajuda = `<h3>Como jogar Truco Paulista</h3>
     <li>A mão tem até 3 vazas. Quem ganha 2 leva a mão. Se a primeira empata, quem ganhar a segunda leva; se a segunda empata, vale a primeira.</li>
     <li>A mão vale 1 ponto. Na sua vez, peça <b>Truco</b> (3), depois Seis, Nove e Doze. O outro lado aceita, corre (você ganha o valor anterior) ou aumenta.</li>
     <li>Só quem aceitou o último aumento pode aumentar de novo.</li>
-    <li><b>Mão de onze</b>: com 11 pontos, jogue valendo 3 ou corra (o outro lado ganha 1). Sem truco nessa mão.</li>
+    <li><b>Mão de onze</b>: com 11 pontos, jogue valendo 3 ou corra (o outro lado ganha 1). Sem truco nessa mão. Com 4 jogadores, a dupla do 11 vê as cartas um do outro para decidir; o outro lado não vê nada.</li>
     <li>Com 11 a 11, a mão vale 1 e não tem truco. Vence quem chegar a 12.</li>
     <li><b>Entornar</b>: a partir da 2ª rodada, jogue a carta virada. Ela perde de qualquer carta aberta, mas esconde o que você tem. O outro lado só vê as costas.</li>
   </ul>

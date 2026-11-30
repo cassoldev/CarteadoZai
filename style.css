@@ -413,3 +413,4 @@ button.ligado { outline: 3px solid var(--ouro); outline-offset: 3px; }
 .voo .ficha { margin: 0; width: 24px; height: 24px; box-shadow: 0 3px 8px #000a; }
 .pote.pago b, .pote.pago .pilha-fichas { opacity: .4; }
 .ganho-flutua { position: fixed; z-index: 31; pointer-events: none; padding: 2px 12px; border-radius: 99px; background: var(--ouro); color: #141414; font: 1.1rem/1.4 'Alfa Slab One', serif; box-shadow: 0 3px 10px #000a; }
+.leque.aberta { gap: 4px; } .leque.aberta .carta { --cw: 46px; margin-left: 0; box-shadow: 0 0 0 2px var(--ouro), 0 2px 5px #0006; } .mesa.n4 .lugar.topo small { color: var(--ouro); }

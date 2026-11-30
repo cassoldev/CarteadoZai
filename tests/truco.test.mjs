@@ -64,3 +64,27 @@ test('entornar: só da 2ª rodada, perde de tudo e esconde a carta', () => {
   T.agir(s, outro, { t: 'carta', id: T.idc(s.maos[outro][0]) });
   assert.equal(s.vazas[1].venc, outro % 2); // carta aberta sempre ganha da entornada
 });
+
+test('mão de onze: a dupla do 11 vê as cartas do parceiro, o outro lado não', () => {
+  const s = T.novo(4);
+  s.pts = [11, 3];
+  s.fase = 'fimMao';
+  T.proxima(s); // nova mão já com a dupla 0 em 11 pontos
+  assert.equal(s.fase, 'onze');
+  const v0 = T.vista(s, 0), v2 = T.vista(s, 2);
+  assert.equal(v0.parceiro.seat, 2);
+  assert.deepEqual(v0.parceiro.cartas, s.maos[2]);
+  assert.equal(v2.parceiro.seat, 0);
+  assert.deepEqual(v2.parceiro.cartas, s.maos[0]);
+  assert.equal(T.vista(s, 1).parceiro, null); // quem não está em 11 não vê
+  assert.equal(T.vista(s, 3).parceiro, null);
+});
+
+test('mão de ferro (11 a 11) e jogo de 2 jogadores: ninguém vê cartas do parceiro', () => {
+  const ferro = T.novo(4);
+  ferro.pts = [11, 11]; ferro.fase = 'fimMao'; T.proxima(ferro);
+  for (let i = 0; i < 4; i++) assert.equal(T.vista(ferro, i).parceiro, null);
+  const dois = T.novo(2);
+  dois.pts = [11, 0]; dois.fase = 'fimMao'; T.proxima(dois);
+  assert.equal(T.vista(dois, 0).parceiro, null);
+});

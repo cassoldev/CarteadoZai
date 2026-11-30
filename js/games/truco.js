@@ -48,6 +48,7 @@ function dar(s) {
   s.fase = 'jogar';
   const onze = s.pts.map((p) => p === 11);
   s.semAumento = onze[0] || onze[1]; // mão de onze e de ferro não aceitam truco
+  s.onzeTime = onze[0] !== onze[1] ? (onze[0] ? 0 : 1) : null; // dupla do 11 (na mão de ferro ninguém vê nada)
   if (onze[0] !== onze[1]) {
     s.fase = 'onze';
     s.pend = { time: onze[0] ? 0 : 1 };
@@ -170,6 +171,8 @@ export function vista(s, seat) {
     vez: s.vez, dealer: s.dealer, mesa: s.mesa.map((m) => oculta(m, seat)),
     vazas: s.vazas.map((z) => ({ ...z, cartas: z.cartas.map((m) => oculta(m, seat)) })), minha: s.maos[seat],
     qtd: s.maos.map((m) => m.length), pend: s.pend, resultado: s.resultado, historico: s.historico, grito: s.grito ?? null, vencedor: s.vencedor,
+    // mão de onze com 4 jogadores: a dupla do 11 vê as cartas um do outro
+    parceiro: s.n === 4 && s.onzeTime === time(seat) ? { seat: (seat + 2) % 4, cartas: s.maos[(seat + 2) % 4] } : null,
     semAumento: s.semAumento, podeAumentar: podeAumentar(s, seat), proximo: PROX[s.aposta] ?? null,
     proximoResp: s.pend ? PROX[s.pend.valor] ?? null : null,
   };

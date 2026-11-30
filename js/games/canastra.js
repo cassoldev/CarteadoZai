@@ -1,6 +1,6 @@
 // Canastra (estilo Buraco): lógica pura, sem DOM. Roda só no anfitrião.
 // Regras assumidas (as fontes variam bastante): ver `ajuda` em canastra-ui.js.
-import { NAIPES } from './truco.js?v=20';
+import { NAIPES } from './truco.js?v=21';
 
 export const id = 'canastra';
 export const nome = 'Canastra';
