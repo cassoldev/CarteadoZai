@@ -1,26 +1,28 @@
 // Peças de interface compartilhadas pelos jogos de baralho (carta, mão arrastável, preview).
-import { idc } from './truco.js?v=10';
+import { idc } from './truco.js?v=11';
 
 export const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const cor = (n) => (n === '♦' || n === '♥' ? 'verm' : 'preto');
+// Cartas repetidas (2 baralhos) trazem `id` próprio; no truco o valor+naipe basta.
+export const cid = (c) => c.id ?? idc(c);
 export const NOME_MANILHA = { '♣': 'Zap', '♥': 'Copeta', '♠': 'Espadilha', '♦': 'Pica-fumo' };
 
 export function carta(c, v, atributos = '') {
   const man = c.v === v.manilha ? ' manilha' : '';
-  return `<button class="carta ${cor(c.n)}${man}" data-id="${idc(c)}" ${atributos}>
+  return `<button class="carta ${cor(c.n)}${man}" data-id="${cid(c)}" ${atributos}>
     <span class="r">${c.v}</span><span class="n">${c.n}</span><span class="g">${c.n}</span></button>`;
 }
 
 // Inclinação fixa por carta (não muda a cada redesenho).
-export const giro = (c) => [...idc(c)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 97, 0) % 9 * 1.6 - 6.4;
+export const giro = (c) => [...cid(c)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 97, 0) % 9 * 1.6 - 6.4;
 
 // Ordem da mão escolhida pelo jogador (só local, não vai para o servidor).
 let ordem = [];
 export function ordenar(mao) {
-  const ids = mao.map(idc);
+  const ids = mao.map(cid);
   ordem = ordem.filter((i) => ids.includes(i));
   ids.forEach((i) => ordem.includes(i) || ordem.push(i));
-  return [...mao].sort((a, b) => ordem.indexOf(idc(a)) - ordem.indexOf(idc(b)));
+  return [...mao].sort((a, b) => ordem.indexOf(cid(a)) - ordem.indexOf(cid(b)));
 }
 
 // Liga clique, preview ao passar o mouse e arrastar para reorganizar nas cartas de `mao`.

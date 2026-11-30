@@ -279,3 +279,41 @@ button.carta:hover:not(:disabled) { background: var(--papel); }
 button.carta.verso:hover:not(:disabled) { background: repeating-linear-gradient(45deg, #17171a 0 3px, var(--ouro) 3px 6px); }
 dialog tr.fora { opacity: .5; }
 @media (prefers-reduced-motion: reduce) { .jog.turno { animation: none; box-shadow: 0 0 12px #f5c51866; } .jog.turno::before { display: none; } }
+
+/* Cacheta: mão em jogos sob colchete amarelo, monte e descarte */
+.palito.mini { width: 5px; height: 18px; }
+.tentos { display: flex; gap: 3px; }
+.minha.cacheta { align-items: flex-end; flex-wrap: wrap; gap: 6px 18px; }
+.minha.cacheta .carta { --cw: 62px; }
+.minha.cacheta .cm { rotate: none; padding-top: 26px; gap: 0; }
+.grupo { position: relative; display: grid; justify-items: center; padding: 0 8px 16px; border-bottom: 3px solid var(--ouro); border-radius: 0 0 8px 8px; }
+.grupo.soltas { border-bottom: 3px dashed #ffffff30; }
+.cartas-grupo { display: flex; }
+.cartas-grupo .cm + .cm { margin-left: -16px; }
+.rotulo-jogo { position: absolute; bottom: -12px; left: 50%; translate: -50% 0; white-space: nowrap; padding: 1px 10px; border-radius: 99px; background: var(--ouro); color: #141414; font: 700 .72rem/1.5 Figtree, sans-serif; }
+.grupo.soltas .rotulo-jogo { background: #3a3a41; color: var(--suave); }
+.minha.cacheta .cm.bate .carta { outline: 3px solid #35d07f; outline-offset: 3px; }
+.minha.batendo .cm:not(.bate) .carta { filter: brightness(.45); }
+.cm .carta[data-j] { cursor: pointer; }
+.pilhas { display: flex; justify-content: center; align-items: center; gap: 28px; height: auto; min-height: 170px; border-radius: 16px; }
+.pilha { display: grid; justify-items: center; gap: 4px; padding: 8px 10px; background: none; min-height: 0; border: 2px solid transparent; border-radius: 14px; color: var(--texto); }
+.pilha b { font-size: .9rem; }
+.pilha small { color: var(--suave); font-weight: 400; }
+.pilha:hover:not(:disabled) { background: #ffffff10; }
+.pilha:disabled { opacity: 1; cursor: default; }
+.pilha.pode { border-color: var(--ouro); animation: brilhoVez 1.8s ease-in-out infinite; cursor: pointer; }
+.pilha-cartas { position: relative; display: block; width: 62px; height: 90px; }
+.pilha-cartas .carta { --cw: 62px; position: absolute; left: 0; top: 0; }
+.pilha-cartas .carta.verso:nth-child(2) { translate: 3px -3px; }
+.pilha-cartas .carta.verso:nth-child(3) { translate: 6px -6px; }
+.pilha-cartas.topo .carta { rotate: -4deg; }
+.carta.vazia { border: 2px dashed #ffffff30; background: none; box-shadow: none; }
+.reveladas { margin: 6px 0 14px; text-align: center; }
+.reveladas p { margin: 0 0 8px; color: var(--suave); font-weight: 600; }
+.linha-jogos { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+.linha-jogos .carta { --cw: 52px; }
+.linha-jogos .cm { padding-top: 6px; rotate: none; }
+button[data-bater].ligado { outline: 3px solid var(--ouro); outline-offset: 3px; }
+@media (max-width: 560px) { .minha.cacheta .carta { --cw: 44px; } .cartas-grupo .cm + .cm { margin-left: -12px; } .pilhas { gap: 12px; } }
+@media (prefers-reduced-motion: reduce) { .pilha.pode { animation: none; box-shadow: 0 0 12px #f5c51866; } }
+.grupo.soltas .cartas-grupo { gap: 8px; } .grupo.soltas .cartas-grupo .cm + .cm { margin-left: 0; }
