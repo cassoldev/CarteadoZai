@@ -1,6 +1,6 @@
 // Canastra (estilo Buraco): lógica pura, sem DOM. Roda só no anfitrião.
 // Regras assumidas (as fontes variam bastante): ver `ajuda` em canastra-ui.js.
-import { NAIPES } from './truco.js?v=12';
+import { NAIPES } from './truco.js?v=13';
 
 export const id = 'canastra';
 export const nome = 'Canastra';
@@ -82,9 +82,20 @@ function candidatos(cards) {
   return saida;
 }
 
-function podeUsar(carta, mao, jogos) {
-  if (jogos.some((j) => analisar([...j.cartas, carta]).ok)) return true;
-  return candidatos([...mao, carta]).some((j) => j.includes(carta));
+// Dá para pegar o descarte? Só se a carta de cima entrar num jogo de verdade (respeitando as regras
+// de esvaziar a mão), senão o jogador ficaria travado sem poder descartar. Testa em cópias do estado.
+function usavel(s, seat, topo) {
+  const sim = structuredClone(s);
+  const m = sim.maos[seat];
+  m.push(...sim.descarte.splice(0));
+  sim.obrigada = topo.id;
+  sim.fase = 'jogar';
+  const o = m.find((x) => x.id === topo.id);
+  const t = time(seat);
+  for (let j = 0; j < sim.jogos[t].length; j++) {
+    if (analisar([...sim.jogos[t][j].cartas, o]).ok && agir(structuredClone(sim), seat, { t: 'agregar', jogo: j, ids: [o.id] }) === null) return true;
+  }
+  return candidatos(m).filter((x) => x.includes(o)).some((jogo) => agir(structuredClone(sim), seat, { t: 'baixar', ids: jogo.map((x) => x.id) }) === null);
 }
 
 // ---- partida ----
@@ -192,7 +203,7 @@ export function agir(s, seat, a) {
       if (s.fase !== 'comprar') return 'Você já comprou.';
       const topo = s.descarte[s.descarte.length - 1];
       if (!topo) return 'O descarte está vazio.';
-      if (!podeUsar(topo, mao, s.jogos[t])) return 'Só dá para pegar o descarte se você usar a carta de cima em um jogo.';
+      if (!usavel(s, seat, topo)) return 'Só dá para pegar o descarte se você usar a carta de cima em um jogo.';
       s.obrigada = topo.id;
       mao.push(...s.descarte.splice(0));
       s.fase = 'jogar';

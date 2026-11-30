@@ -1,6 +1,6 @@
-import { sininho } from '../som.js?v=12';
-import { esc, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=12';
-import { melhorCobertura, ordenarJogo, tipoJogo, TENTOS, RANKS } from './cacheta.js?v=12';
+import { sininho } from '../som.js?v=13';
+import { esc, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=13';
+import { melhorCobertura, ordenarJogo, tipoJogo, TENTOS, RANKS } from './cacheta.js?v=13';
 
 let eraMinhaVez = false;
 let batendo = false; // próxima carta clicada é a que sobra ao bater
