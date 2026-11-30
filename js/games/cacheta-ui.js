@@ -1,7 +1,7 @@
-import { sininho } from '../som.js?v=17';
-import { capturar, guardar, animarPilhas } from './anim.js?v=17';
-import { esc, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=17';
-import { melhorCobertura, ordenarJogo, tipoJogo, TENTOS, RANKS } from './cacheta.js?v=17';
+import { sininho } from '../som.js?v=18';
+import { capturar, guardar, animarPilhas } from './anim.js?v=18';
+import { esc, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=18';
+import { melhorCobertura, ordenarJogo, tipoJogo, TENTOS, RANKS } from './cacheta.js?v=18';
 
 let eraMinhaVez = false;
 let batendo = false; // próxima carta clicada é a que sobra ao bater

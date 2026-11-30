@@ -407,3 +407,8 @@ button.ligado { outline: 3px solid var(--ouro); outline-offset: 3px; }
 /* carta em voo (compra e descarte) */
 .voo { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; will-change: transform; }
 .voo .carta { --cw: 56px; box-shadow: 0 8px 18px #000a; }
+
+/* fichas do pote vão para o vencedor */
+.voo .ficha { margin: 0; width: 24px; height: 24px; box-shadow: 0 3px 8px #000a; }
+.pote.pago b, .pote.pago .pilha-fichas { opacity: .4; }
+.ganho-flutua { position: fixed; z-index: 31; pointer-events: none; padding: 2px 12px; border-radius: 99px; background: var(--ouro); color: #141414; font: 1.1rem/1.4 'Alfa Slab One', serif; box-shadow: 0 3px 10px #000a; }

@@ -1,8 +1,8 @@
 // Animação de compra e descarte: uma cópia da carta "voa" da origem até o destino.
 // A tela é redesenhada a cada jogada, então o voo é um elemento solto no <body>.
-import { carta } from './cartas-ui.js?v=17';
+import { carta } from './cartas-ui.js?v=18';
 
-const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reduzido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const VERSO = '<span class="carta verso"></span>';
 const face = (c) => carta(c, {}, 'tabindex="-1"').replace('<button', '<span').replace('</button>', '</span>');
 const ret = (x) => (x instanceof Element ? x.getBoundingClientRect() : x);
@@ -21,14 +21,14 @@ export function guardar(v) {
   };
 }
 
-export function voar(de, para, html, { atraso = 0, dur = 480, giro = 0, esconder = null } = {}) {
+export function voar(de, para, html, { atraso = 0, dur = 480, giro = 0, esconder = null, larg = 56, alt = larg * 1.45 } = {}) {
   if (!de || !para) return;
   const a = ret(de), b = ret(para);
   const voo = document.createElement('div');
   voo.className = 'voo';
   voo.innerHTML = html;
   document.body.append(voo);
-  const w = 56, h = w * 1.45;
+  const w = larg, h = alt;
   const pos = (r, s) => `translate(${r.left + r.width / 2 - w / 2}px, ${r.top + r.height / 2 - h / 2}px) scale(${s})`;
   if (esconder) esconder.style.visibility = 'hidden';
   let acabou = false;

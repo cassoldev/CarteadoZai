@@ -1,6 +1,7 @@
-import { sininho } from '../som.js?v=17';
-import { esc, carta } from './cartas-ui.js?v=17';
-import { descrever, CATEGORIAS } from './poker.js?v=17';
+import { sininho } from '../som.js?v=18';
+import { esc, carta } from './cartas-ui.js?v=18';
+import { descrever, CATEGORIAS } from './poker.js?v=18';
+import { voar, reduzido } from './anim.js?v=18';
 
 let eraMinhaVez = false;
 let chaveTurno = ''; // muda a cada nova decisão: o valor do aumento volta ao mínimo
@@ -59,7 +60,7 @@ function resultadoHtml(v, nomes, seat) {
   return `<ul class="resultado-mao">${linhas}</ul>`;
 }
 
-export function desenhar(el, v, ctx) {
+function desenharBase(el, v, ctx) {
   const { seat, nomes } = ctx;
   const minhaVez = v.minhaVez && v.emJogo[seat];
   if (minhaVez && !eraMinhaVez) sininho();
@@ -92,7 +93,7 @@ export function desenhar(el, v, ctx) {
     <div class="centro">
       <div class="mesa-poker">
         <div class="board">${mesa}</div>
-        <div class="pote"><span class="pilha-fichas"><i class="ficha"></i><i class="ficha"></i><i class="ficha"></i></span>
+        <div class="pote${v.resultado ? ' pago' : ''}"><span class="pilha-fichas"><i class="ficha"></i><i class="ficha"></i><i class="ficha"></i></span>
           <b>${fmt(v.pote)}</b><small>${ETAPAS[v.etapa]} · mão ${v.mao} · blinds ${fmt(v.sb)}/${fmt(v.bb)}</small></div>
       </div>
     </div>
@@ -153,3 +154,58 @@ export const ajuda = `<h3>Como jogar Poker</h3>
     <li>No showdown, as cartas que formam a mão vencedora ganham um contorno amarelo na mesa.</li>
     <li>Saiu da partida? Volte pelo mesmo link em até 3 minutos para manter o lugar. Depois disso um bot assume.</li>
   </ul>`;
+
+// ---- fichas vão do pote para quem ganhou ----
+let fichasAnt = null; // fichas de cada um antes de a mão acabar
+let maoPremiada = null;
+
+function premiar(el, v, antes) {
+  const pote = el.querySelector('.pote .pilha-fichas');
+  const ganhos = new Map(); // seat -> total recebido
+  for (const p of v.resultado.pots) {
+    const parte = Math.floor(p.valor / p.vencedores.length);
+    for (const s of p.vencedores) ganhos.set(s, (ganhos.get(s) ?? 0) + parte);
+  }
+  for (const [s, total] of ganhos) {
+    const jog = el.querySelector(`.jogs > :nth-child(${s + 1})`);
+    if (!jog || !pote) continue;
+    const n = Math.min(9, 3 + Math.floor(Math.log10(total / v.bb + 1) * 4)); // mais fichas para potes maiores
+    for (let k = 0; k < n; k++) {
+      voar(pote, jog, '<i class="ficha"></i>', { larg: 24, alt: 24, atraso: k * 70 + Math.random() * 40, dur: 650, giro: Math.round(Math.random() * 120 - 60) });
+    }
+    const chegada = 650 + n * 70;
+    // "+valor" sobe da faixa do vencedor
+    const r = jog.getBoundingClientRect();
+    const flutua = document.createElement('div');
+    flutua.className = 'ganho-flutua';
+    flutua.textContent = `+${fmt(total)}`;
+    flutua.style.left = `${r.left + r.width / 2}px`;
+    flutua.style.top = `${r.top}px`;
+    document.body.append(flutua);
+    flutua.animate([{ transform: 'translate(-50%, 0)', opacity: 0 }, { transform: 'translate(-50%, -16px)', opacity: 1, offset: 0.25 }, { transform: 'translate(-50%, -46px)', opacity: 0 }],
+      { duration: 1400, delay: chegada - 300, easing: 'ease-out', fill: 'both' });
+    setTimeout(() => flutua.remove(), chegada + 1400);
+    // as fichas do vencedor contam até o novo total
+    const alvo = jog.querySelector('.fichas-jog');
+    if (alvo) {
+      const de = antes[s], ate = v.fichas[s];
+      alvo.textContent = fmt(de);
+      const passos = 14;
+      for (let i = 1; i <= passos; i++) {
+        setTimeout(() => { if (alvo.isConnected) alvo.textContent = fmt(Math.round(de + ((ate - de) * i) / passos)); }, chegada - 400 + i * 45);
+      }
+      setTimeout(() => { if (alvo.isConnected) alvo.textContent = fmt(ate); }, chegada + passos * 45 + 60);
+    }
+    jog.animate([{ boxShadow: '0 0 0 #f5c51800' }, { boxShadow: '0 0 22px #f5c518aa', offset: 0.5 }, { boxShadow: '0 0 0 #f5c51800' }], { duration: 900, delay: chegada - 300 });
+  }
+}
+
+export function desenhar(el, v, ctx) {
+  desenharBase(el, v, ctx);
+  if (v.resultado && maoPremiada !== v.mao) {
+    maoPremiada = v.mao;
+    if (fichasAnt && !reduzido()) premiar(el, v, fichasAnt);
+  }
+  // guarda as fichas da mão em andamento (antes do pote ser pago)
+  if (!v.resultado) fichasAnt = [...v.fichas];
+}
