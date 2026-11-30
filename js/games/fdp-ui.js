@@ -1,7 +1,7 @@
-import { idc, forca } from './truco.js?v=11';
-import { VIDAS } from './fdp.js?v=11';
-import { sininho } from '../som.js?v=11';
-import { esc, cor, NOME_MANILHA, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=11';
+import { idc, forca } from './truco.js?v=12';
+import { VIDAS } from './fdp.js?v=12';
+import { sininho } from '../som.js?v=12';
+import { esc, cor, NOME_MANILHA, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=12';
 
 let eraMinhaVez = false;
 const coracoes = (v) => Array.from({ length: VIDAS }, (_, i) => `<i class="${i < v ? 'cheio' : 'vazio'}">${i < v ? '♥' : '♡'}</i>`).join('');

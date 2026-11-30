@@ -317,3 +317,34 @@ button[data-bater].ligado { outline: 3px solid var(--ouro); outline-offset: 3px;
 @media (max-width: 560px) { .minha.cacheta .carta { --cw: 44px; } .cartas-grupo .cm + .cm { margin-left: -12px; } .pilhas { gap: 12px; } }
 @media (prefers-reduced-motion: reduce) { .pilha.pode { animation: none; box-shadow: 0 0 12px #f5c51866; } }
 .grupo.soltas .cartas-grupo { gap: 8px; } .grupo.soltas .cartas-grupo .cm + .cm { margin-left: 0; }
+
+/* Canastra: placar de duplas, jogos na mesa e mão com seleção */
+.pontos { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; }
+.pontos .n { font: 1.6rem/1 'Alfa Slab One', serif; color: var(--ouro); margin: 0 4px; }
+.pontos small { color: var(--suave); }
+.mesa-jogos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0; }
+.mesa-jogos section { background: #111113; border-radius: 14px; padding: 8px 10px 12px; min-height: 96px; }
+.mesa-jogos h4 { margin: 0 0 6px; font-size: .85rem; color: var(--suave); font-weight: 600; }
+.lista-jogos { display: flex; flex-wrap: wrap; gap: 10px 12px; }
+.lista-jogos .vazio { margin: 0; color: var(--suave); font-size: .85rem; }
+.jogo-mesa { position: relative; display: block; padding: 6px 8px 16px; background: #ffffff0d; border: 2px solid transparent; border-bottom: 3px solid #5a5a63; border-radius: 8px; color: inherit; min-height: 0; }
+.jogo-mesa.canastra { border-top: 3px solid var(--ouro); border-bottom-color: var(--ouro); background: #f5c5181a; }
+.jogo-mesa .rotulo-jogo { background: #3a3a41; color: var(--suave); }
+.jogo-mesa.limpa .rotulo-jogo { background: var(--ouro); color: #141414; }
+.jogo-mesa.canastra:not(.limpa) .rotulo-jogo { background: #8a7a3a; color: #141414; }
+button.jogo-mesa.agrega { cursor: pointer; border-color: #35d07f; border-bottom-color: #35d07f; }
+.cartas-jogo { display: flex; }
+.mc + .mc { margin-left: -24px; }
+.mc .carta { --cw: 40px; }
+.mc.coringa .carta { box-shadow: 0 0 0 2px var(--ouro); }
+.minha.canastra { align-items: flex-end; flex-wrap: wrap; gap: 6px; }
+.minha.canastra .carta { --cw: 58px; }
+.minha.canastra .cm { rotate: none; padding-top: 14px; gap: 0; }
+.minha.canastra .cm + .cm { margin-left: 2px; }
+.minha.canastra .cm.sel { translate: 0 -14px; z-index: 1; }
+.minha.canastra .cm.sel .carta { box-shadow: 0 0 0 3px var(--ouro), 0 4px 10px #0008; }
+.minha.canastra .cm.ok .carta { outline: 3px solid #35d07f; outline-offset: 3px; }
+.res-rodada { margin: 0 auto; border-collapse: collapse; font-size: .85rem; }
+.res-rodada th, .res-rodada td { padding: 3px 9px; text-align: center; border-bottom: 1px solid #ffffff1c; }
+.res-rodada td:first-child { text-align: left; font-weight: 700; }
+@media (max-width: 560px) { .mesa-jogos { grid-template-columns: 1fr; } .minha.canastra .carta { --cw: 42px; } .minha.canastra .cm + .cm { margin-left: -10px; } }

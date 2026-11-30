@@ -1,5 +1,5 @@
 // Peças de interface compartilhadas pelos jogos de baralho (carta, mão arrastável, preview).
-import { idc } from './truco.js?v=11';
+import { idc } from './truco.js?v=12';
 
 export const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const cor = (n) => (n === '♦' || n === '♥' ? 'verm' : 'preto');
@@ -47,4 +47,9 @@ export function ligarCartas(mao, { achar, jogar, fantasma, apagar, redesenhar })
       }
     });
   });
+}
+
+// Define a ordem da mão (usado pelo botão Organizar).
+export function definirOrdem(ids) {
+  ordem = ids;
 }
