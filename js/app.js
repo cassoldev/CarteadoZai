@@ -1,20 +1,22 @@
-import * as truco from './games/truco.js?v=27';
-import * as trucoUi from './games/truco-ui.js?v=27';
-import * as fdp from './games/fdp.js?v=27';
-import * as fdpUi from './games/fdp-ui.js?v=27';
-import * as cacheta from './games/cacheta.js?v=27';
-import * as cachetaUi from './games/cacheta-ui.js?v=27';
-import * as canastra from './games/canastra.js?v=27';
-import * as canastraUi from './games/canastra-ui.js?v=27';
-import * as mau from './games/mau.js?v=27';
-import * as mauUi from './games/mau-ui.js?v=27';
-import * as poker from './games/poker.js?v=27';
-import * as pokerUi from './games/poker-ui.js?v=27';
-import * as escopa from './games/escopa.js?v=27';
-import * as escopaUi from './games/escopa-ui.js?v=27';
-import * as blackjack from './games/blackjack.js?v=27';
-import * as blackjackUi from './games/blackjack-ui.js?v=27';
-import { mudo, alternarMudo } from './som.js?v=27';
+import * as truco from './games/truco.js?v=28';
+import * as trucoUi from './games/truco-ui.js?v=28';
+import * as fdp from './games/fdp.js?v=28';
+import * as fdpUi from './games/fdp-ui.js?v=28';
+import * as cacheta from './games/cacheta.js?v=28';
+import * as cachetaUi from './games/cacheta-ui.js?v=28';
+import * as canastra from './games/canastra.js?v=28';
+import * as canastraUi from './games/canastra-ui.js?v=28';
+import * as mau from './games/mau.js?v=28';
+import * as mauUi from './games/mau-ui.js?v=28';
+import * as poker from './games/poker.js?v=28';
+import * as pokerUi from './games/poker-ui.js?v=28';
+import * as escopa from './games/escopa.js?v=28';
+import * as escopaUi from './games/escopa-ui.js?v=28';
+import * as blackjack from './games/blackjack.js?v=28';
+import * as blackjackUi from './games/blackjack-ui.js?v=28';
+import * as roubamonte from './games/roubamonte.js?v=28';
+import * as roubamonteUi from './games/roubamonte-ui.js?v=28';
+import { mudo, alternarMudo } from './som.js?v=28';
 
 // Para adicionar um jogo: criar o motor (novo, agir, quem, bot, vista, proxima) e a UI (desenhar) e registrar aqui.
 const JOGOS = { truco: { ...truco, ui: trucoUi }, fdp: { ...fdp, ui: fdpUi }, cacheta: { ...cacheta, ui: cachetaUi }, canastra: { ...canastra, ui: canastraUi }, mau: { ...mau, ui: mauUi },
@@ -23,6 +25,7 @@ const JOGOS = { truco: { ...truco, ui: trucoUi }, fdp: { ...fdp, ui: fdpUi }, ca
   omaha: { ...poker, id: 'omaha', nome: 'Poker Omaha', novo: (n, o) => poker.novo(n, o, 'omaha'), ui: pokerUi },
   escopa: { ...escopa, ui: escopaUi },
   blackjack: { ...blackjack, ui: blackjackUi },
+  roubamonte: { ...roubamonte, ui: roubamonteUi },
 };
 
 const $ = (s) => document.querySelector(s);
@@ -60,7 +63,7 @@ function preencherVagas() {
   $('#vagas-sel').innerHTML = j.vagas.map((n) => `<option value="${n}">${n} jogadores</option>`).join('');
   $('#vagas-sel').value = j.vagasPadrao ?? j.vagas[0];
   // opções próprias do jogo (ex.: saldo inicial do poker)
-  $('#opcoes-jogo').innerHTML = (j.opcoes ?? []).map((o) => `<label class="campo">${esc(o.rotulo)} <select data-opcao="${o.id}">${o.valores.map((v) => `<option value="${v}"${v === o.padrao ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`).join('');
+  $('#opcoes-jogo').innerHTML = (j.opcoes ?? []).map((o) => `<label class="campo">${esc(o.rotulo)} <select data-opcao="${o.id}">${o.valores.map((v) => { const val = v?.v ?? v; return `<option value="${val}"${val === o.padrao ? ' selected' : ''}>${esc(v?.t ?? v)}</option>`; }).join('')}</select></label>`).join('');
 }
 function iniciarHome() {
   $('#jogo-sel').innerHTML = Object.values(JOGOS).map((j) => `<option value="${j.id}">${esc(j.nome)}</option>`).join('');
@@ -346,7 +349,7 @@ function renderLobby(e) {
     <header><h2>${esc(J.nome)}</h2><div class="barra"><button class="mini" data-painel="ajuda">Ajuda</button><button class="mini" data-sair>Sair</button></div></header>
     <div class="codigo"><small>Código da sala${e.comSenha ? ' (com senha)' : ''}</small><b>${esc(e.codigo)}</b>
       <button data-copiar>Copiar link de convite</button></div>
-    ${(J.opcoes ?? []).length ? `<p class="dica">${J.opcoes.map((o) => `${esc(o.rotulo)}: <b>${esc(e.opcoes?.[o.id] ?? o.padrao)}</b>`).join(' · ')}</p>` : ''}
+    ${(J.opcoes ?? []).length ? `<p class="dica">${J.opcoes.map((o) => { const val = e.opcoes?.[o.id] ?? o.padrao; const it = o.valores.find((v) => (v?.v ?? v) === val); return `${esc(o.rotulo)}: <b>${esc(it?.t ?? val)}</b>`; }).join(' · ')}</p>` : ''}
     <ul class="lugares">${lugares}</ul>
     ${souHost
       ? `<div class="linha">${cheio ? '' : '<button data-host="bot">+ Adicionar bot</button>'}

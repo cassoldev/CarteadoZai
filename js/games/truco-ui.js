@@ -1,6 +1,6 @@
-import { idc, forca } from './truco.js?v=27';
-import { sininho, somTruco } from '../som.js?v=27';
-import { esc, cor, NOME_MANILHA, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=27';
+import { idc, forca } from './truco.js?v=28';
+import { sininho, somTruco } from '../som.js?v=28';
+import { esc, cor, NOME_MANILHA, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=28';
 
 // ---- mão: manilha, mata/perde e entornar ----
 const ROTULO_VEREDITO = { mata: 'Mata', empata: 'Empata', perde: 'Perde', junto: 'Parceiro vence' };

@@ -461,3 +461,15 @@ button.ligado { outline: 3px solid var(--ouro); outline-offset: 3px; }
 @media (max-width: 560px) { .cartas-bj .carta { --cw: 44px; } .jog-bj { min-width: 130px; } }
 .pena.rodinha { top: -10px; right: auto; left: -14px; background: var(--papel); color: #141414; }
 .emblema.sentido-em { font-size: 1.8rem; background: #ffffff10; color: var(--ouro); box-shadow: none; border-color: #ffffff30; }
+
+/* Rouba Monte: montes empilhados em cada jogador */
+.jogs-rm { gap: 10px; }
+.jog-rm { min-width: 150px; gap: 6px; }
+.pilha-rm { position: relative; display: block; padding: 0; margin: 4px 8px 4px 4px; background: none; min-height: 0; border: 0; border-radius: 8px; }
+.pilha-rm .carta { --cw: 54px; box-shadow: var(--camadas), 0 2px 5px #0006; }
+.pilha-rm.vazia .carta { box-shadow: none; }
+.pilha-rm .qtd-rm { position: absolute; top: -8px; right: -10px; min-width: 26px; padding: 1px 8px; border-radius: 99px; background: var(--ouro); color: #141414; font: 700 .85rem/1.4 Figtree, sans-serif; text-align: center; }
+button.pilha-rm.alvo { cursor: pointer; outline: 3px solid #35d07f; outline-offset: 4px; animation: brilhoVez 1.8s ease-in-out infinite; }
+button.pilha-rm.alvo:hover:not(:disabled) { background: none; }
+.cmesa .carta[data-mesa] { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { button.pilha-rm.alvo { animation: none; } }
