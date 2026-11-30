@@ -1,7 +1,8 @@
-import { sininho } from '../som.js?v=15';
-import { NAIPES } from './truco.js?v=15';
-import { esc, carta, ordenar, ligarCartas, definirOrdem } from './cartas-ui.js?v=15';
-import { analisar, RANKS, ALVO } from './canastra.js?v=15';
+import { sininho } from '../som.js?v=17';
+import { capturar, guardar, animarPilhas } from './anim.js?v=17';
+import { NAIPES } from './truco.js?v=17';
+import { esc, carta, ordenar, ligarCartas, definirOrdem } from './cartas-ui.js?v=17';
+import { analisar, RANKS, ALVO } from './canastra.js?v=17';
 
 let eraMinhaVez = false;
 const sel = new Set(); // cartas escolhidas na mão (ids)
@@ -50,7 +51,7 @@ function resultadoHtml(v, eu) {
   return `<div class="reveladas"><table class="res-rodada"><tr><th></th><th>Mesa</th><th>Canastras</th><th>Batida</th><th>Morto</th><th>Mão</th><th>Total</th></tr>${lin(eu, 'Nós')}${lin(1 - eu, 'Eles')}</table></div>`;
 }
 
-export function desenhar(el, v, ctx) {
+function desenharBase(el, v, ctx) {
   const { seat, nomes } = ctx;
   const eu = seat % 2;
   const emJogo = v.fase === 'comprar' || v.fase === 'jogar';
@@ -151,3 +152,12 @@ export const ajuda = `<h3>Como jogar Canastra</h3>
     <li>O botão <b>Organizar mão</b> agrupa por naipe e valor. Você também pode arrastar as cartas.</li>
     <li>Saiu da partida? Volte pelo mesmo link em até 3 minutos para manter o lugar. Depois disso um bot assume.</li>
   </ul>`;
+
+// Estado da tela anterior, para detectar compras e descartes e animar as cartas.
+let ant = null;
+export function desenhar(el, v, ctx) {
+  const rects = capturar(el);
+  desenharBase(el, v, ctx);
+  animarPilhas(el, v, ant, ctx.seat, rects);
+  ant = guardar(v);
+}

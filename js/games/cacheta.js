@@ -1,6 +1,6 @@
 // Cacheta: lógica pura, sem DOM. Roda só no anfitrião.
 // Regras assumidas (as buscas não acharam uma fonte única): ver `ajuda` em cacheta-ui.js.
-import { NAIPES } from './truco.js?v=15';
+import { NAIPES } from './truco.js?v=17';
 
 export const id = 'cacheta';
 export const nome = 'Cacheta';

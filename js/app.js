@@ -1,16 +1,16 @@
-import * as truco from './games/truco.js?v=15';
-import * as trucoUi from './games/truco-ui.js?v=15';
-import * as fdp from './games/fdp.js?v=15';
-import * as fdpUi from './games/fdp-ui.js?v=15';
-import * as cacheta from './games/cacheta.js?v=15';
-import * as cachetaUi from './games/cacheta-ui.js?v=15';
-import * as canastra from './games/canastra.js?v=15';
-import * as canastraUi from './games/canastra-ui.js?v=15';
-import * as mau from './games/mau.js?v=15';
-import * as mauUi from './games/mau-ui.js?v=15';
-import * as poker from './games/poker.js?v=15';
-import * as pokerUi from './games/poker-ui.js?v=15';
-import { mudo, alternarMudo } from './som.js?v=15';
+import * as truco from './games/truco.js?v=17';
+import * as trucoUi from './games/truco-ui.js?v=17';
+import * as fdp from './games/fdp.js?v=17';
+import * as fdpUi from './games/fdp-ui.js?v=17';
+import * as cacheta from './games/cacheta.js?v=17';
+import * as cachetaUi from './games/cacheta-ui.js?v=17';
+import * as canastra from './games/canastra.js?v=17';
+import * as canastraUi from './games/canastra-ui.js?v=17';
+import * as mau from './games/mau.js?v=17';
+import * as mauUi from './games/mau-ui.js?v=17';
+import * as poker from './games/poker.js?v=17';
+import * as pokerUi from './games/poker-ui.js?v=17';
+import { mudo, alternarMudo } from './som.js?v=17';
 
 // Para adicionar um jogo: criar o motor (novo, agir, quem, bot, vista, proxima) e a UI (desenhar) e registrar aqui.
 const JOGOS = { truco: { ...truco, ui: trucoUi }, fdp: { ...fdp, ui: fdpUi }, cacheta: { ...cacheta, ui: cachetaUi }, canastra: { ...canastra, ui: canastraUi }, mau: { ...mau, ui: mauUi },

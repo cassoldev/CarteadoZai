@@ -1,6 +1,7 @@
-import { sininho } from '../som.js?v=15';
-import { NAIPES } from './truco.js?v=15';
-import { esc, cor, carta, ordenar, ligarCartas } from './cartas-ui.js?v=15';
+import { sininho } from '../som.js?v=17';
+import { capturar, guardar, animarPilhas } from './anim.js?v=17';
+import { NAIPES } from './truco.js?v=17';
+import { esc, cor, carta, ordenar, ligarCartas } from './cartas-ui.js?v=17';
 
 let eraMinhaVez = false;
 let escolhendo = null; // id do Valete esperando o naipe
@@ -35,7 +36,7 @@ function status(v, ctx) {
   return v.minha.length === 2 ? 'Sua vez. Vai ficar com 1 carta: grite Mau!' : 'Sua vez: jogue uma carta que combine com a mesa.';
 }
 
-export function desenhar(el, v, ctx) {
+function desenharBase(el, v, ctx) {
   const { seat, nomes } = ctx;
   const minhaVez = v.fase !== 'fim' && v.vez === seat;
   if (minhaVez && !eraMinhaVez) sininho();
@@ -123,3 +124,20 @@ export const ajuda = `<h3>Como jogar Mau Mau</h3>
     <li>Arraste as cartas para reorganizar a mão.</li>
     <li>Saiu da partida? Volte pelo mesmo link em até 3 minutos para manter o lugar. Depois disso um bot assume.</li>
   </ul>`;
+
+let ant = null;
+let assinatura = '';
+export function desenhar(el, v, ctx) {
+  const rects = capturar(el);
+  desenharBase(el, v, ctx);
+  const e = v.evento;
+  const sig = JSON.stringify([e, v.monte, v.descarteQtd, v.qtd]);
+  let plano = { compras: [], descarte: null };
+  if (e && sig !== assinatura) {
+    if (e.tipo === 'jogou') plano = { descarte: { seat: e.seat, carta: e.carta }, compras: e.esqueceu ? [{ seat: e.seat, n: e.esqueceu }] : [] };
+    else plano = { descarte: null, compras: [{ seat: e.seat, n: e.n }] };
+  }
+  assinatura = sig;
+  animarPilhas(el, v, ant, ctx.seat, rects, plano);
+  ant = guardar(v);
+}

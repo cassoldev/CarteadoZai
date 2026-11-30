@@ -1,6 +1,7 @@
-import { sininho } from '../som.js?v=15';
-import { esc, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=15';
-import { melhorCobertura, ordenarJogo, tipoJogo, TENTOS, RANKS } from './cacheta.js?v=15';
+import { sininho } from '../som.js?v=17';
+import { capturar, guardar, animarPilhas } from './anim.js?v=17';
+import { esc, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=17';
+import { melhorCobertura, ordenarJogo, tipoJogo, TENTOS, RANKS } from './cacheta.js?v=17';
 
 let eraMinhaVez = false;
 let batendo = false; // próxima carta clicada é a que sobra ao bater
@@ -63,7 +64,7 @@ function status(v, ctx) {
   return v.podeBater.length ? 'Dá para bater! Ou descarte uma carta.' : 'Descarte uma carta, de preferência uma solta.';
 }
 
-export function desenhar(el, v, ctx) {
+function desenharBase(el, v, ctx) {
   const { seat, nomes } = ctx;
   const vivo = v.tentos[seat] > 0;
   const emJogo = v.fase === 'comprar' || v.fase === 'descartar';
@@ -143,3 +144,12 @@ export const ajuda = `<h3>Como jogar Cacheta</h3>
     <li>Arraste as cartas soltas para reorganizar.</li>
     <li>Saiu da partida? Volte pelo mesmo link em até 3 minutos para manter o lugar. Depois disso um bot assume.</li>
   </ul>`;
+
+// Estado da tela anterior, para detectar compras e descartes e animar as cartas.
+let ant = null;
+export function desenhar(el, v, ctx) {
+  const rects = capturar(el);
+  desenharBase(el, v, ctx);
+  animarPilhas(el, v, ant, ctx.seat, rects);
+  ant = guardar(v);
+}

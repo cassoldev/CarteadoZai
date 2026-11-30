@@ -403,3 +403,7 @@ button.ligado { outline: 3px solid var(--ouro); outline-offset: 3px; }
 .descr-mao { align-self: center; padding: 4px 14px; border-radius: 99px; background: #ffffff14; color: var(--ouro); font-weight: 700; }
 @media (max-width: 560px) { .board .carta { --cw: 46px; } .minha.poker .carta { --cw: 58px; } .raise input[type=range] { width: 150px; } }
 .centro > .mesa-poker { grid-column: 1 / -1; }
+
+/* carta em voo (compra e descarte) */
+.voo { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; will-change: transform; }
+.voo .carta { --cw: 56px; box-shadow: 0 8px 18px #000a; }
