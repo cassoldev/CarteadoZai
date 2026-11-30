@@ -1,8 +1,8 @@
-import * as truco from './games/truco.js?v=9';
-import * as trucoUi from './games/truco-ui.js?v=9';
-import * as fdp from './games/fdp.js?v=9';
-import * as fdpUi from './games/fdp-ui.js?v=9';
-import { mudo, alternarMudo } from './som.js?v=9';
+import * as truco from './games/truco.js?v=10';
+import * as trucoUi from './games/truco-ui.js?v=10';
+import * as fdp from './games/fdp.js?v=10';
+import * as fdpUi from './games/fdp-ui.js?v=10';
+import { mudo, alternarMudo } from './som.js?v=10';
 
 // Para adicionar um jogo: criar o motor (novo, agir, quem, bot, vista, proxima) e a UI (desenhar) e registrar aqui.
 const JOGOS = { truco: { ...truco, ui: trucoUi }, fdp: { ...fdp, ui: fdpUi } };

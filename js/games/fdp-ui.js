@@ -1,7 +1,7 @@
-import { idc, forca } from './truco.js?v=9';
-import { VIDAS } from './fdp.js?v=9';
-import { sininho } from '../som.js?v=9';
-import { esc, cor, NOME_MANILHA, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=9';
+import { idc, forca } from './truco.js?v=10';
+import { VIDAS } from './fdp.js?v=10';
+import { sininho } from '../som.js?v=10';
+import { esc, cor, NOME_MANILHA, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=10';
 
 let eraMinhaVez = false;
 const coracoes = (v) => Array.from({ length: VIDAS }, (_, i) => `<i class="${i < v ? 'cheio' : 'vazio'}">${i < v ? '♥' : '♡'}</i>`).join('');
@@ -130,7 +130,7 @@ export function placar(v, nomes) {
     ${hist ? `<h4>Rodadas jogadas</h4><table><tr><th>#</th><th>Cartas</th><th>Perderam vidas</th></tr>${hist}</table>` : ''}`;
 }
 
-export const ajuda = `<h3>Como jogar Filha da Puta</h3>
+export const ajuda = `<h3>Como jogar FDP</h3>
   <ul>
     <li>De 2 a 10 jogadores, baralho de 40 cartas (sem 8, 9 e 10). Todo mundo começa com ${VIDAS} vidas.</li>
     <li>Cada rodada tem um número de cartas na mão: 1, 2, 3, 4, 5, depois 4, 3, 2, e recomeça em 1.</li>

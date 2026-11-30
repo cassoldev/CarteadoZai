@@ -1,9 +1,9 @@
 // Filha da Puta (também chamado Fodinha): lógica pura, sem DOM. Roda só no anfitrião.
 // Regras assumidas (as buscas não acharam uma fonte): ver `ajuda` em fdp-ui.js.
-import { NAIPES, VALORES, forca, idc } from './truco.js?v=9';
+import { NAIPES, VALORES, forca, idc } from './truco.js?v=10';
 
 export const id = 'fdp';
-export const nome = 'Filha da Puta';
+export const nome = 'FDP';
 export const vagas = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 export const vagasPadrao = 4;
 export const duplas = false;
