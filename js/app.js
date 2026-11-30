@@ -1,18 +1,20 @@
-import * as truco from './games/truco.js?v=24';
-import * as trucoUi from './games/truco-ui.js?v=24';
-import * as fdp from './games/fdp.js?v=24';
-import * as fdpUi from './games/fdp-ui.js?v=24';
-import * as cacheta from './games/cacheta.js?v=24';
-import * as cachetaUi from './games/cacheta-ui.js?v=24';
-import * as canastra from './games/canastra.js?v=24';
-import * as canastraUi from './games/canastra-ui.js?v=24';
-import * as mau from './games/mau.js?v=24';
-import * as mauUi from './games/mau-ui.js?v=24';
-import * as poker from './games/poker.js?v=24';
-import * as pokerUi from './games/poker-ui.js?v=24';
-import * as escopa from './games/escopa.js?v=24';
-import * as escopaUi from './games/escopa-ui.js?v=24';
-import { mudo, alternarMudo } from './som.js?v=24';
+import * as truco from './games/truco.js?v=25';
+import * as trucoUi from './games/truco-ui.js?v=25';
+import * as fdp from './games/fdp.js?v=25';
+import * as fdpUi from './games/fdp-ui.js?v=25';
+import * as cacheta from './games/cacheta.js?v=25';
+import * as cachetaUi from './games/cacheta-ui.js?v=25';
+import * as canastra from './games/canastra.js?v=25';
+import * as canastraUi from './games/canastra-ui.js?v=25';
+import * as mau from './games/mau.js?v=25';
+import * as mauUi from './games/mau-ui.js?v=25';
+import * as poker from './games/poker.js?v=25';
+import * as pokerUi from './games/poker-ui.js?v=25';
+import * as escopa from './games/escopa.js?v=25';
+import * as escopaUi from './games/escopa-ui.js?v=25';
+import * as blackjack from './games/blackjack.js?v=25';
+import * as blackjackUi from './games/blackjack-ui.js?v=25';
+import { mudo, alternarMudo } from './som.js?v=25';
 
 // Para adicionar um jogo: criar o motor (novo, agir, quem, bot, vista, proxima) e a UI (desenhar) e registrar aqui.
 const JOGOS = { truco: { ...truco, ui: trucoUi }, fdp: { ...fdp, ui: fdpUi }, cacheta: { ...cacheta, ui: cachetaUi }, canastra: { ...canastra, ui: canastraUi }, mau: { ...mau, ui: mauUi },
@@ -20,6 +22,7 @@ const JOGOS = { truco: { ...truco, ui: trucoUi }, fdp: { ...fdp, ui: fdpUi }, ca
   holdem: { ...poker, id: 'holdem', nome: "Poker Texas Hold'em", novo: (n, o) => poker.novo(n, o, 'holdem'), ui: pokerUi },
   omaha: { ...poker, id: 'omaha', nome: 'Poker Omaha', novo: (n, o) => poker.novo(n, o, 'omaha'), ui: pokerUi },
   escopa: { ...escopa, ui: escopaUi },
+  blackjack: { ...blackjack, ui: blackjackUi },
 };
 
 const $ = (s) => document.querySelector(s);
@@ -199,6 +202,10 @@ function andar() {
   if (!s || s.fase === 'fim') return;
   if (s.fase === 'fimMao') {
     sala.timer = setTimeout(() => { J.proxima(s); sync(); andar(); }, J.pausa ?? 3000);
+    return;
+  }
+  if (J.auto?.(s)) {
+    sala.timer = setTimeout(() => { J.passoAuto(s); sync(); andar(); }, J.atrasoAuto ?? 900);
     return;
   }
   const seat = J.quem(s);

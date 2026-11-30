@@ -433,3 +433,29 @@ button.ligado { outline: 3px solid var(--ouro); outline-offset: 3px; }
 .minha.escopa .cm.arm .carta { box-shadow: 0 0 0 3px var(--ouro), 0 6px 12px #0008; outline: none; }
 .pilhas-escopa { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; margin: 8px 0 0; color: var(--suave); font-size: .85rem; }
 @media (max-width: 560px) { .cmesa .carta { --cw: 48px; } .minha.escopa .carta { --cw: 56px; } }
+
+/* Blackjack: banca, mãos dos jogadores e totais */
+.mesa-bj { display: grid; justify-items: center; padding: 14px; border-radius: 16px; background: #111113; margin: 6px 0 10px; }
+.banca { display: grid; justify-items: center; gap: 6px; }
+.cartas-bj { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.cartas-bj .carta { --cw: 52px; }
+.cartas-bj .carta + .carta { margin-left: -18px; }
+.total-bj { padding: 1px 12px; border-radius: 99px; background: #ffffff14; color: var(--ouro); font: 1.2rem/1.5 'Alfa Slab One', serif; }
+.total-bj small { font: .75rem Figtree, sans-serif; color: var(--suave); }
+.jogs-bj { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.jog-bj { position: relative; display: grid; gap: 4px; justify-items: center; align-content: start; min-width: 150px; padding: 10px 12px; border-radius: 12px; background: #ffffff0d; border: 2px solid transparent; }
+.jog-bj.eu b { color: var(--ouro); }
+.jog-bj.fora { opacity: .45; }
+.jog-bj.turno { border-color: var(--ouro); animation: brilhoVez 1.8s ease-in-out infinite; }
+.jog-bj .liquido { padding: 0 9px; border-radius: 99px; font-weight: 700; font-size: .85rem; background: #ffffff14; }
+.jog-bj .liquido.mais { background: var(--ouro); color: #141414; }
+.jog-bj .liquido.menos { color: #e8685d; }
+.maos-bj { display: grid; gap: 8px; justify-items: center; }
+.mao-bj { display: grid; gap: 3px; justify-items: center; padding: 6px 8px; border-radius: 10px; border: 2px solid transparent; }
+.mao-bj small { color: var(--suave); }
+.mao-bj.atual { border-color: var(--ouro); background: #f5c5181a; }
+.mao-bj.blackjack .total-bj, .mao-bj.ganhou .total-bj { background: var(--ouro); color: #141414; }
+.mao-bj.estourou .total-bj, .mao-bj.perdeu .total-bj { color: #e8685d; }
+.mao-bj.estourou .cartas-bj { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .jog-bj.turno { animation: none; box-shadow: 0 0 12px #f5c51866; } }
+@media (max-width: 560px) { .cartas-bj .carta { --cw: 44px; } .jog-bj { min-width: 130px; } }
