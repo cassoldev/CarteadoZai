@@ -1,6 +1,6 @@
 // Escopa 15 (Escoba de 15): lógica pura, sem DOM. Roda só no anfitrião.
 // Regras assumidas (a pontuação varia entre as fontes): ver `ajuda` em escopa-ui.js.
-import { NAIPES } from './truco.js?v=28';
+import { NAIPES } from './truco.js?v=29';
 
 export const id = 'escopa';
 export const nome = 'Escopa 15';

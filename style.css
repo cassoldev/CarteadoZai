@@ -473,3 +473,8 @@ button.pilha-rm.alvo { cursor: pointer; outline: 3px solid #35d07f; outline-offs
 button.pilha-rm.alvo:hover:not(:disabled) { background: none; }
 .cmesa .carta[data-mesa] { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { button.pilha-rm.alvo { animation: none; } }
+
+/* 21 entre amigos: mãos escondidas e vencedor da rodada */
+.mao-bj .total-bj.oculto { color: var(--suave); background: #ffffff0d; }
+.jog-bj.venceu { border-color: var(--ouro); box-shadow: 0 0 16px #f5c51866; }
+.mesa-bj .pote { margin: 0; }

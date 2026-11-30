@@ -1,7 +1,7 @@
 // Mau Mau: lógica pura, sem DOM. Roda só no anfitrião.
 // Regras: as fontes divergem nas cartas especiais; aqui valem 7 (+2), Valete, Ás, Dama (inverte) e a
 // "rodadinha de 2" da mesa do usuário. Ver `ajuda` em mau-ui.js.
-import { NAIPES } from './truco.js?v=28';
+import { NAIPES } from './truco.js?v=29';
 
 export const id = 'mau';
 export const nome = 'Mau Mau';

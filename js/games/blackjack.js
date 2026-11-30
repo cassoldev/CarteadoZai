@@ -1,9 +1,9 @@
 // Blackjack (21) contra a banca: lógica pura, sem DOM. Roda só no anfitrião.
 // Regras: ver `ajuda` em blackjack-ui.js. Sem seguro e sem desistência (surrender).
-import { NAIPES } from './truco.js?v=28';
+import { NAIPES } from './truco.js?v=29';
 
 export const id = 'blackjack';
-export const nome = 'Blackjack 21';
+export const nome = 'Blackjack';
 export const vagas = [1, 2, 3, 4, 5, 6];
 export const vagasPadrao = 4;
 export const duplas = false;

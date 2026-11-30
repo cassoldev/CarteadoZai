@@ -1,6 +1,6 @@
-import { sininho } from '../som.js?v=28';
-import { esc, carta, ordenar, ligarCartas } from './cartas-ui.js?v=28';
-import { jogadasDe } from './roubamonte.js?v=28';
+import { sininho } from '../som.js?v=29';
+import { esc, carta, ordenar, ligarCartas } from './cartas-ui.js?v=29';
+import { jogadasDe } from './roubamonte.js?v=29';
 
 let eraMinhaVez = false;
 let armada = null; // id da carta da mão escolhida para jogar

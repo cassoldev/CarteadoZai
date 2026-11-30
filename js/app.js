@@ -1,22 +1,24 @@
-import * as truco from './games/truco.js?v=28';
-import * as trucoUi from './games/truco-ui.js?v=28';
-import * as fdp from './games/fdp.js?v=28';
-import * as fdpUi from './games/fdp-ui.js?v=28';
-import * as cacheta from './games/cacheta.js?v=28';
-import * as cachetaUi from './games/cacheta-ui.js?v=28';
-import * as canastra from './games/canastra.js?v=28';
-import * as canastraUi from './games/canastra-ui.js?v=28';
-import * as mau from './games/mau.js?v=28';
-import * as mauUi from './games/mau-ui.js?v=28';
-import * as poker from './games/poker.js?v=28';
-import * as pokerUi from './games/poker-ui.js?v=28';
-import * as escopa from './games/escopa.js?v=28';
-import * as escopaUi from './games/escopa-ui.js?v=28';
-import * as blackjack from './games/blackjack.js?v=28';
-import * as blackjackUi from './games/blackjack-ui.js?v=28';
-import * as roubamonte from './games/roubamonte.js?v=28';
-import * as roubamonteUi from './games/roubamonte-ui.js?v=28';
-import { mudo, alternarMudo } from './som.js?v=28';
+import * as truco from './games/truco.js?v=29';
+import * as trucoUi from './games/truco-ui.js?v=29';
+import * as fdp from './games/fdp.js?v=29';
+import * as fdpUi from './games/fdp-ui.js?v=29';
+import * as cacheta from './games/cacheta.js?v=29';
+import * as cachetaUi from './games/cacheta-ui.js?v=29';
+import * as canastra from './games/canastra.js?v=29';
+import * as canastraUi from './games/canastra-ui.js?v=29';
+import * as mau from './games/mau.js?v=29';
+import * as mauUi from './games/mau-ui.js?v=29';
+import * as poker from './games/poker.js?v=29';
+import * as pokerUi from './games/poker-ui.js?v=29';
+import * as escopa from './games/escopa.js?v=29';
+import * as escopaUi from './games/escopa-ui.js?v=29';
+import * as blackjack from './games/blackjack.js?v=29';
+import * as blackjackUi from './games/blackjack-ui.js?v=29';
+import * as roubamonte from './games/roubamonte.js?v=29';
+import * as roubamonteUi from './games/roubamonte-ui.js?v=29';
+import * as vinteum from './games/vinteum.js?v=29';
+import * as vinteumUi from './games/vinteum-ui.js?v=29';
+import { mudo, alternarMudo } from './som.js?v=29';
 
 // Para adicionar um jogo: criar o motor (novo, agir, quem, bot, vista, proxima) e a UI (desenhar) e registrar aqui.
 const JOGOS = { truco: { ...truco, ui: trucoUi }, fdp: { ...fdp, ui: fdpUi }, cacheta: { ...cacheta, ui: cachetaUi }, canastra: { ...canastra, ui: canastraUi }, mau: { ...mau, ui: mauUi },
@@ -26,6 +28,7 @@ const JOGOS = { truco: { ...truco, ui: trucoUi }, fdp: { ...fdp, ui: fdpUi }, ca
   escopa: { ...escopa, ui: escopaUi },
   blackjack: { ...blackjack, ui: blackjackUi },
   roubamonte: { ...roubamonte, ui: roubamonteUi },
+  vinteum: { ...vinteum, ui: vinteumUi },
 };
 
 const $ = (s) => document.querySelector(s);

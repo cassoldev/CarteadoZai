@@ -1,6 +1,6 @@
-import { sininho } from '../som.js?v=28';
-import { esc, carta } from './cartas-ui.js?v=28';
-import { pontos, MIN_APOSTA } from './blackjack.js?v=28';
+import { sininho } from '../som.js?v=29';
+import { esc, carta } from './cartas-ui.js?v=29';
+import { pontos, MIN_APOSTA } from './blackjack.js?v=29';
 
 let eraMinhaVez = false;
 let valorAposta = 0;
@@ -112,9 +112,9 @@ export function placar(v, nomes) {
     ${hist ? `<h4>Rodadas jogadas</h4><table><tr><th>#</th><th>Banca</th><th>Saldo da rodada</th></tr>${hist}</table>` : ''}`;
 }
 
-export const ajuda = `<h3>Como jogar Blackjack (21)</h3>
+export const ajuda = `<h3>Como jogar Blackjack</h3>
   <ul>
-    <li>Você joga contra a <b>banca</b>, não contra os outros. Vence a rodada quem chegar mais perto de <b>21</b> sem passar.</li>
+    <li>Você joga contra a <b>banca</b>, não contra os outros (para disputar entre amigos, sem banca, use o jogo <b>21 entre amigos</b>). Vence a rodada quem chegar mais perto de <b>21</b> sem passar.</li>
     <li>Valores: de 2 a 10 o próprio número, <b>J, Q e K valem 10</b>, e o <b>ás vale 11 ou 1</b>, o que for melhor para a mão. Joga-se com 6 baralhos.</li>
     <li>Cada um começa com o <b>saldo inicial</b> escolhido na sala. Antes das cartas, aposte de ${MIN_APOSTA} em ${MIN_APOSTA}. A partida tem o número de <b>rodadas</b> escolhido na sala, e vence quem terminar com mais fichas.</li>
     <li>Todos recebem 2 cartas abertas. A banca fica com uma aberta e uma virada. Se a banca tiver ás ou 10 aberto, ela espia: com blackjack, a rodada acaba na hora.</li>
