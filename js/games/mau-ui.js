@@ -1,7 +1,7 @@
-import { sininho } from '../som.js?v=25';
-import { capturar, guardar, animarPilhas } from './anim.js?v=25';
-import { NAIPES } from './truco.js?v=25';
-import { esc, cor, carta, ordenar, ligarCartas } from './cartas-ui.js?v=25';
+import { sininho } from '../som.js?v=27';
+import { capturar, guardar, animarPilhas } from './anim.js?v=27';
+import { NAIPES } from './truco.js?v=27';
+import { esc, cor, carta, ordenar, ligarCartas } from './cartas-ui.js?v=27';
 
 let eraMinhaVez = false;
 let escolhendo = null; // id do Valete esperando o naipe
@@ -18,9 +18,12 @@ function evento(v, nomes, seat) {
   const Nome = (s) => (s === seat ? 'Você' : nomes[s]);
   if (e.tipo === 'comprou') return `${Nome(e.seat)} comprou uma carta.`;
   if (e.tipo === 'pena') return `${Nome(e.seat)} comprou ${plural(e.n, 'carta', 'cartas')}.`;
+  if (e.tipo === 'rodinha-comprou') return `${Nome(e.seat)} comprou 1 carta (rodadinha de 2)${e.terminou ? '. A rodadinha terminou' : ''}.`;
   let t = `${Nome(e.seat)} jogou ${e.carta.v}${e.carta.n}`;
   if (e.carta.v === 'J') t += ` e escolheu ${e.naipe}`;
   if (e.carta.v === '7') t += `: já são ${e.pena} para comprar`;
+  if (e.rodinha) t += ': rodadinha de 2! Cada um joga um 2 ou compra 1 carta';
+  if (e.inverteu) t += ' e inverteu o sentido';
   if (e.pulou !== undefined) t += `. ${Nome(e.pulou)} perde a vez`;
   if (e.esqueceu !== undefined) t += `. ${Nome(e.seat)} esqueceu o Mau e comprou ${e.esqueceu}`;
   return `${t}.`;
@@ -28,10 +31,12 @@ function evento(v, nomes, seat) {
 
 function status(v, ctx) {
   const { seat, nomes } = ctx;
+  if (v.fase === 'fim' && v.evento?.tipo === 'sem-monte') return v.vencedor === seat ? 'Acabaram as cartas do monte: você tem menos cartas e venceu.' : `Acabaram as cartas do monte: ${nomes[v.vencedor]} tem menos cartas e venceu.`;
   if (v.fase === 'fim') return v.vencedor === seat ? 'Mau Mau! Você venceu!' : `${nomes[v.vencedor]} bateu a última carta e venceu.`;
   if (v.vez !== seat) return `Vez de ${nomes[v.vez]}.`;
   if (v.fase === 'comprada') return 'Você comprou: jogue essa carta ou passe a vez.';
   if (v.pena > 0) return `Responda com outro 7 ou compre ${v.pena} cartas.`;
+  if (v.rodinha !== null) return 'Rodadinha de 2: jogue um 2 ou compre 1 carta.';
   if (!v.legais.length) return 'Nenhuma carta serve: compre do monte.';
   return v.minha.length === 2 ? 'Sua vez. Vai ficar com 1 carta: grite Mau!' : 'Sua vez: jogue uma carta que combine com a mesa.';
 }
@@ -60,10 +65,11 @@ function desenharBase(el, v, ctx) {
     <div class="centro">
       <div class="tombo pilhas">
         <button class="pilha${v.podeComprar ? ' pode' : ''}" data-compra${v.podeComprar ? '' : ' disabled'} title="${v.pena > 0 ? `Comprar ${v.pena} cartas` : 'Comprar uma carta'}">
-          <span class="pilha-cartas"><span class="carta verso"></span><span class="carta verso"></span><span class="carta verso"></span></span><b>${v.pena > 0 ? `Comprar ${v.pena}` : 'Monte'}</b><small>${plural(v.monte, 'carta', 'cartas')}</small></button>
+          <span class="pilha-cartas"><span class="carta verso"></span><span class="carta verso"></span><span class="carta verso"></span></span><b>${v.pena > 0 ? `Comprar ${v.pena}` : v.rodinha !== null ? 'Comprar 1' : 'Monte'}</b><small>${plural(v.monte, 'carta', 'cartas')}</small></button>
         <div class="pilha mesa-topo">
-          <span class="pilha-cartas topo">${face(v.topo)}${v.pena > 0 ? `<span class="pena">+${v.pena}</span>` : ''}</span><b>Mesa</b><small>${plural(v.descarteQtd, 'carta', 'cartas')}</small></div>
+          <span class="pilha-cartas topo">${face(v.topo)}${v.pena > 0 ? `<span class="pena">+${v.pena}</span>` : ''}${v.rodinha !== null ? '<span class="pena rodinha" title="Rodadinha de 2">2</span>' : ''}</span><b>Mesa</b><small>${plural(v.descarteQtd, 'carta', 'cartas')}</small></div>
         <div class="pilha naipe-vez" title="Naipe da vez"><span class="emblema ${cor(v.naipe)}">${v.naipe}</span><b>Naipe da vez</b></div>
+        <div class="pilha sentido" title="Sentido da mesa"><span class="emblema sentido-em">${v.dir === 1 ? '↻' : '↺'}</span><b>${v.dir === 1 ? 'Horário' : 'Anti-horário'}</b></div>
       </div>
     </div>
     <p class="evento">${esc(evento(v, nomes, seat))}</p>
@@ -115,12 +121,14 @@ export const ajuda = `<h3>Como jogar Mau Mau</h3>
     <li><b>7</b>: o próximo compra 2 cartas, a não ser que jogue outro 7. Aí são 4 para quem vier depois, e assim por diante. Com o 7 na mesa, só outro 7 responde; senão é comprar tudo.</li>
     <li><b>Valete (J)</b>: vale em qualquer momento e você escolhe o naipe seguinte (menos para responder a um 7).</li>
     <li><b>Ás</b>: o próximo jogador perde a vez. Com 2 jogadores, você joga de novo.</li>
+    <li><b>Dama (Q)</b>: inverte o sentido da mesa (de horário para anti-horário e vice-versa). Com 2 jogadores funciona como o Ás.</li>
+    <li><b>2: rodadinha de 2</b>. Quem joga um 2 inicia a rodadinha: cada um dos outros jogadores precisa <b>jogar um 2 ou comprar 1 carta</b>. Se alguém joga outro 2, ele passa a ser quem iniciou e a rodadinha recomeça. Ela termina quando a vez volta para quem a iniciou, que joga normalmente em cima do 2.</li>
     <li><b>Mau!</b>: ao ficar com <b>1 carta</b>, você precisa gritar Mau. Com 2 cartas na mão, ligue o botão <b>Mau!</b> antes de jogar. Se esquecer, compra 2 cartas. Bater a última carta é o Mau Mau, e vence.</li>
   </ul>
   <h4>Dicas da mesa</h4>
   <ul>
     <li>Na sua vez, as cartas que você pode jogar ganham contorno verde e as outras escurecem.</li>
-    <li>O emblema ao lado da mesa mostra o naipe da vez, útil depois de um Valete.</li>
+    <li>Os emblemas ao lado da mesa mostram o naipe da vez (útil depois de um Valete) e o sentido da mesa. O selo "2" sobre a carta da mesa avisa que há uma rodadinha de 2 em andamento.</li>
     <li>Arraste as cartas para reorganizar a mão.</li>
     <li>Saiu da partida? Volte pelo mesmo link em até 3 minutos para manter o lugar. Depois disso um bot assume.</li>
   </ul>`;

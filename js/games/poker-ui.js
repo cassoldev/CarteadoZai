@@ -1,7 +1,7 @@
-import { sininho } from '../som.js?v=25';
-import { esc, carta } from './cartas-ui.js?v=25';
-import { descrever, CATEGORIAS } from './poker.js?v=25';
-import { voar, reduzido } from './anim.js?v=25';
+import { sininho } from '../som.js?v=27';
+import { esc, carta } from './cartas-ui.js?v=27';
+import { descrever, CATEGORIAS } from './poker.js?v=27';
+import { voar, reduzido } from './anim.js?v=27';
 
 let eraMinhaVez = false;
 let chaveTurno = ''; // muda a cada nova decisão: o valor do aumento volta ao mínimo

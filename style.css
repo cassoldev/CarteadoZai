@@ -459,3 +459,5 @@ button.ligado { outline: 3px solid var(--ouro); outline-offset: 3px; }
 .mao-bj.estourou .cartas-bj { opacity: .6; }
 @media (prefers-reduced-motion: reduce) { .jog-bj.turno { animation: none; box-shadow: 0 0 12px #f5c51866; } }
 @media (max-width: 560px) { .cartas-bj .carta { --cw: 44px; } .jog-bj { min-width: 130px; } }
+.pena.rodinha { top: -10px; right: auto; left: -14px; background: var(--papel); color: #141414; }
+.emblema.sentido-em { font-size: 1.8rem; background: #ffffff10; color: var(--ouro); box-shadow: none; border-color: #ffffff30; }

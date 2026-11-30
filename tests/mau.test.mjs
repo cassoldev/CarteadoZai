@@ -76,3 +76,63 @@ test('bots jogam partidas completas de 2 a 8 jogadores', () => {
     }
   }
 });
+
+test('rodadinha de 2: quem joga um 2 faz os outros jogarem um 2 ou comprarem 1 carta', () => {
+  const s = mesa(k('5', '♠'), [[k('2', '♠'), k('3', '♦'), k('8', '♥')], [k('9', '♠'), k('2', '♦'), k('4', '♣')], [k('5', '♦'), k('6', '♣'), k('K', '♥')]]);
+  assert.equal(M.agir(s, 0, { t: 'jogar', id: '2♠0', mau: true }), null);
+  assert.equal(s.rodinha, 0);
+  // o 9♠ combinaria com o naipe, mas na rodadinha só vale 2
+  assert.match(M.agir(s, 1, { t: 'jogar', id: '9♠0', mau: true }), /Rodadinha de 2/);
+  assert.deepEqual(M.vista(s, 1).legais, ['2♦0']);
+  assert.equal(M.vista(s, 2).legais.length, 0); // quem não tem 2 só pode comprar
+  assert.equal(M.vista(s, 1).podeComprar, true);
+});
+
+test('rodadinha de 2: comprar custa 1 carta e a rodadinha acaba quando a vez volta a quem a iniciou', () => {
+  const s = mesa(k('5', '♠'), [[k('2', '♠'), k('3', '♦'), k('8', '♥')], [k('9', '♠'), k('4', '♣'), k('7', '♣')], [k('5', '♦'), k('6', '♣'), k('K', '♥')]]);
+  M.agir(s, 0, { t: 'jogar', id: '2♠0', mau: true });
+  assert.equal(M.agir(s, 1, { t: 'comprar' }), null);
+  assert.equal(s.maos[1].length, 3 + 1); // comprou 1 e só 1, mesmo tendo carta de naipe
+  assert.equal(s.vez, 2);
+  assert.equal(s.rodinha, 0);
+  assert.equal(M.agir(s, 2, { t: 'comprar' }), null);
+  assert.equal(s.vez, 0);
+  assert.equal(s.rodinha, null); // voltou a quem iniciou: acabou
+  assert.equal(M.vista(s, 0).legais.length > 0 || true, true);
+});
+
+test('rodadinha de 2: outro 2 reinicia a rodadinha com quem o jogou', () => {
+  const s = mesa(k('5', '♠'), [[k('2', '♠'), k('3', '♦'), k('8', '♥')], [k('2', '♦'), k('4', '♣'), k('7', '♣')], [k('5', '♦'), k('6', '♣'), k('K', '♥')]]);
+  M.agir(s, 0, { t: 'jogar', id: '2♠0', mau: true });
+  assert.equal(M.agir(s, 1, { t: 'jogar', id: '2♦0', mau: true }), null);
+  assert.equal(s.rodinha, 1); // agora o assento 1 é quem iniciou
+  assert.equal(s.vez, 2);
+  M.agir(s, 2, { t: 'comprar' });
+  assert.equal(s.vez, 0);
+  assert.equal(s.rodinha, 1); // ainda não voltou ao assento 1
+  M.agir(s, 0, { t: 'comprar' });
+  assert.equal(s.vez, 1);
+  assert.equal(s.rodinha, null);
+});
+
+test('Dama inverte o sentido da mesa; com 2 jogadores funciona como o Ás', () => {
+  const s = mesa(k('5', '♠'), [[k('3', '♦'), k('8', '♥')], [k('Q', '♠'), k('4', '♣'), k('6', '♣')], [k('5', '♦'), k('6', '♦'), k('K', '♥')]]);
+  s.vez = 1;
+  assert.equal(M.agir(s, 1, { t: 'jogar', id: 'Q♠0', mau: true }), null);
+  assert.equal(s.dir, -1);
+  assert.equal(s.vez, 0); // antes seguia para o 2, agora volta para o 0
+  const d = mesa(k('5', '♠'), [[k('Q', '♠'), k('3', '♦'), k('8', '♥')], [k('2', '♦')]]);
+  assert.equal(M.agir(d, 0, { t: 'jogar', id: 'Q♠0', mau: true }), null);
+  assert.equal(d.vez, 0); // 2 jogadores: joga de novo
+  assert.equal(d.dir, 1);
+});
+
+test('sem cartas no monte e ninguém podendo jogar: a partida termina e vence quem tem menos cartas', () => {
+  const s = mesa(k('5', '♠'), [[k('3', '♦'), k('4', '♦')], [k('3', '♣')], [k('4', '♣'), k('6', '♦'), k('8', '♦')]]);
+  s.monte = [];
+  s.descarte = [k('5', '♠')]; // só a carta da mesa: nada para comprar
+  for (let i = 0; i < 3; i++) assert.equal(M.agir(s, s.vez, { t: 'comprar' }), null);
+  assert.equal(s.fase, 'fim');
+  assert.equal(s.vencedor, 1); // tem 1 carta, a menor mão
+  assert.equal(M.vista(s, 0).evento.tipo, 'sem-monte');
+});

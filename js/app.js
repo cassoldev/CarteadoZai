@@ -1,20 +1,20 @@
-import * as truco from './games/truco.js?v=25';
-import * as trucoUi from './games/truco-ui.js?v=25';
-import * as fdp from './games/fdp.js?v=25';
-import * as fdpUi from './games/fdp-ui.js?v=25';
-import * as cacheta from './games/cacheta.js?v=25';
-import * as cachetaUi from './games/cacheta-ui.js?v=25';
-import * as canastra from './games/canastra.js?v=25';
-import * as canastraUi from './games/canastra-ui.js?v=25';
-import * as mau from './games/mau.js?v=25';
-import * as mauUi from './games/mau-ui.js?v=25';
-import * as poker from './games/poker.js?v=25';
-import * as pokerUi from './games/poker-ui.js?v=25';
-import * as escopa from './games/escopa.js?v=25';
-import * as escopaUi from './games/escopa-ui.js?v=25';
-import * as blackjack from './games/blackjack.js?v=25';
-import * as blackjackUi from './games/blackjack-ui.js?v=25';
-import { mudo, alternarMudo } from './som.js?v=25';
+import * as truco from './games/truco.js?v=27';
+import * as trucoUi from './games/truco-ui.js?v=27';
+import * as fdp from './games/fdp.js?v=27';
+import * as fdpUi from './games/fdp-ui.js?v=27';
+import * as cacheta from './games/cacheta.js?v=27';
+import * as cachetaUi from './games/cacheta-ui.js?v=27';
+import * as canastra from './games/canastra.js?v=27';
+import * as canastraUi from './games/canastra-ui.js?v=27';
+import * as mau from './games/mau.js?v=27';
+import * as mauUi from './games/mau-ui.js?v=27';
+import * as poker from './games/poker.js?v=27';
+import * as pokerUi from './games/poker-ui.js?v=27';
+import * as escopa from './games/escopa.js?v=27';
+import * as escopaUi from './games/escopa-ui.js?v=27';
+import * as blackjack from './games/blackjack.js?v=27';
+import * as blackjackUi from './games/blackjack-ui.js?v=27';
+import { mudo, alternarMudo } from './som.js?v=27';
 
 // Para adicionar um jogo: criar o motor (novo, agir, quem, bot, vista, proxima) e a UI (desenhar) e registrar aqui.
 const JOGOS = { truco: { ...truco, ui: trucoUi }, fdp: { ...fdp, ui: fdpUi }, cacheta: { ...cacheta, ui: cachetaUi }, canastra: { ...canastra, ui: canastraUi }, mau: { ...mau, ui: mauUi },
