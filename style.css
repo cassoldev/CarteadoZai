@@ -369,3 +369,37 @@ button.jogo-mesa.agrega { cursor: pointer; border-color: #35d07f; border-bottom-
 .naipe-btn.preto { color: #141414; }
 button.ligado { outline: 3px solid var(--ouro); outline-offset: 3px; }
 @media (max-width: 560px) { .minha.mau .carta { --cw: 52px; } .pilhas { gap: 12px; } }
+.opcoes-jogo { display: contents; }
+
+/* Poker: mesa, pote em fichas, apostas e controle de aumento */
+.mesa-poker { display: grid; justify-items: center; gap: 12px; padding: 14px 10px; border-radius: 999px / 40%; background: radial-gradient(closest-side, #ffffff10, transparent); }
+.board { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.board .carta { --cw: 62px; }
+.board .carta[data-usada] { box-shadow: 0 0 0 3px var(--ouro), 0 0 14px #f5c51877; }
+.pote { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.pote b { font: 1.6rem/1 'Alfa Slab One', serif; color: var(--ouro); }
+.pote small { color: var(--suave); flex-basis: 100%; text-align: center; }
+.pilha-fichas { display: inline-flex; }
+.ficha { width: 24px; height: 24px; border-radius: 50%; background: var(--ouro); border: 3px dashed #141414; margin-left: -9px; box-shadow: 0 1px 3px #0008; }
+.pilha-fichas .ficha:first-child { margin-left: 0; }
+.jog .fichas-jog { color: var(--ouro); font-weight: 700; }
+.jog .aposta-jog { padding: 0 9px; border-radius: 99px; background: #ffffff1c; font-size: .8rem; font-weight: 700; }
+.jog .aposta-jog::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; background: var(--ouro); }
+.dealer-btn { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--papel); color: #141414; font-size: .7rem; font-weight: 700; margin-left: 3px; }
+.jog .abertas { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.jog .abertas .carta { --cw: 34px; }
+.jog.venceu { border-color: var(--ouro); box-shadow: 0 0 14px #f5c51866; }
+.resultado-mao { list-style: none; margin: 6px 0; padding: 0; text-align: center; color: var(--texto); font-weight: 600; }
+.resultado-mao li { margin: 3px 0; }
+.poker-acoes { align-items: flex-end; }
+.raise { display: grid; grid-template-columns: auto auto; gap: 8px; align-items: center; justify-items: center; padding: 8px 10px; border: 2px solid #ffffff1c; border-radius: 12px; }
+.raise .presets { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.raise input[type=range] { width: 200px; accent-color: var(--ouro); }
+.raise input[type=number] { width: 110px; }
+.raise .alto { grid-column: 1 / -1; }
+.minha.poker { gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.minha.poker .carta { --cw: 76px; }
+.minha.poker .cm { rotate: none; padding-top: 0; gap: 0; }
+.descr-mao { align-self: center; padding: 4px 14px; border-radius: 99px; background: #ffffff14; color: var(--ouro); font-weight: 700; }
+@media (max-width: 560px) { .board .carta { --cw: 46px; } .minha.poker .carta { --cw: 58px; } .raise input[type=range] { width: 150px; } }
+.centro > .mesa-poker { grid-column: 1 / -1; }

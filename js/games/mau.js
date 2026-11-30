@@ -1,6 +1,6 @@
 // Mau Mau: lógica pura, sem DOM. Roda só no anfitrião.
 // Regras assumidas (as fontes divergem nas cartas especiais): ver `ajuda` em mau-ui.js.
-import { NAIPES } from './truco.js?v=14';
+import { NAIPES } from './truco.js?v=15';
 
 export const id = 'mau';
 export const nome = 'Mau Mau';

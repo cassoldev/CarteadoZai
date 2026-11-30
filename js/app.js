@@ -1,17 +1,23 @@
-import * as truco from './games/truco.js?v=14';
-import * as trucoUi from './games/truco-ui.js?v=14';
-import * as fdp from './games/fdp.js?v=14';
-import * as fdpUi from './games/fdp-ui.js?v=14';
-import * as cacheta from './games/cacheta.js?v=14';
-import * as cachetaUi from './games/cacheta-ui.js?v=14';
-import * as canastra from './games/canastra.js?v=14';
-import * as canastraUi from './games/canastra-ui.js?v=14';
-import * as mau from './games/mau.js?v=14';
-import * as mauUi from './games/mau-ui.js?v=14';
-import { mudo, alternarMudo } from './som.js?v=14';
+import * as truco from './games/truco.js?v=15';
+import * as trucoUi from './games/truco-ui.js?v=15';
+import * as fdp from './games/fdp.js?v=15';
+import * as fdpUi from './games/fdp-ui.js?v=15';
+import * as cacheta from './games/cacheta.js?v=15';
+import * as cachetaUi from './games/cacheta-ui.js?v=15';
+import * as canastra from './games/canastra.js?v=15';
+import * as canastraUi from './games/canastra-ui.js?v=15';
+import * as mau from './games/mau.js?v=15';
+import * as mauUi from './games/mau-ui.js?v=15';
+import * as poker from './games/poker.js?v=15';
+import * as pokerUi from './games/poker-ui.js?v=15';
+import { mudo, alternarMudo } from './som.js?v=15';
 
 // Para adicionar um jogo: criar o motor (novo, agir, quem, bot, vista, proxima) e a UI (desenhar) e registrar aqui.
-const JOGOS = { truco: { ...truco, ui: trucoUi }, fdp: { ...fdp, ui: fdpUi }, cacheta: { ...cacheta, ui: cachetaUi }, canastra: { ...canastra, ui: canastraUi }, mau: { ...mau, ui: mauUi } };
+const JOGOS = { truco: { ...truco, ui: trucoUi }, fdp: { ...fdp, ui: fdpUi }, cacheta: { ...cacheta, ui: cachetaUi }, canastra: { ...canastra, ui: canastraUi }, mau: { ...mau, ui: mauUi },
+  // Hold'em e Omaha compartilham o motor; só muda o formato escolhido ao criar o estado
+  holdem: { ...poker, id: 'holdem', nome: "Poker Texas Hold'em", novo: (n, o) => poker.novo(n, o, 'holdem'), ui: pokerUi },
+  omaha: { ...poker, id: 'omaha', nome: 'Poker Omaha', novo: (n, o) => poker.novo(n, o, 'omaha'), ui: pokerUi },
+};
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -47,6 +53,8 @@ function preencherVagas() {
   const j = JOGOS[$('#jogo-sel').value];
   $('#vagas-sel').innerHTML = j.vagas.map((n) => `<option value="${n}">${n} jogadores</option>`).join('');
   $('#vagas-sel').value = j.vagasPadrao ?? j.vagas[0];
+  // opções próprias do jogo (ex.: saldo inicial do poker)
+  $('#opcoes-jogo').innerHTML = (j.opcoes ?? []).map((o) => `<label class="campo">${esc(o.rotulo)} <select data-opcao="${o.id}">${o.valores.map((v) => `<option value="${v}"${v === o.padrao ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`).join('');
 }
 function iniciarHome() {
   $('#jogo-sel').innerHTML = Object.values(JOGOS).map((j) => `<option value="${j.id}">${esc(j.nome)}</option>`).join('');
@@ -87,6 +95,7 @@ function criarSala(tentativa = 0) {
     peer = p;
     sala = {
       codigo, jogoId: $('#jogo-sel').value, vagas: Number($('#vagas-sel').value),
+      opcoes: Object.fromEntries([...document.querySelectorAll('[data-opcao]')].map((x) => [x.dataset.opcao, Number(x.value)])),
       senha: $('#senha').value, estado: null, timer: null,
       jogadores: [{ nome, key: 'host', conn: null, bot: false }],
     };
@@ -109,7 +118,7 @@ function seatDe(p) { return sala.jogadores.indexOf(p); }
 function montar(seat) {
   const J = JOGOS[sala.jogoId];
   return {
-    codigo: sala.codigo, jogoId: sala.jogoId, vagas: sala.vagas, seat, comSenha: !!sala.senha,
+    codigo: sala.codigo, jogoId: sala.jogoId, vagas: sala.vagas, opcoes: sala.opcoes, seat, comSenha: !!sala.senha,
     jogadores: sala.jogadores.map((p) => ({ nome: p.nome, bot: p.bot, offline: !!p.offline })),
     vista: sala.estado ? J.vista(sala.estado, seat) : null,
   };
@@ -211,7 +220,7 @@ function acaoHost(a) {
     if (sala.jogadores[i]?.bot && !sala.estado) sala.jogadores.splice(i, 1);
   } else if (a === 'iniciar' || a === 'de-novo') {
     if (sala.jogadores.length !== sala.vagas) return aviso('Complete as vagas com jogadores ou bots.');
-    sala.estado = JOGOS[sala.jogoId].novo(sala.vagas);
+    sala.estado = JOGOS[sala.jogoId].novo(sala.vagas, sala.opcoes);
     sync();
     return andar();
   }
@@ -327,6 +336,7 @@ function renderLobby(e) {
     <header><h2>${esc(J.nome)}</h2><div class="barra"><button class="mini" data-painel="ajuda">Ajuda</button><button class="mini" data-sair>Sair</button></div></header>
     <div class="codigo"><small>Código da sala${e.comSenha ? ' (com senha)' : ''}</small><b>${esc(e.codigo)}</b>
       <button data-copiar>Copiar link de convite</button></div>
+    ${(J.opcoes ?? []).length ? `<p class="dica">${J.opcoes.map((o) => `${esc(o.rotulo)}: <b>${esc(e.opcoes?.[o.id] ?? o.padrao)}</b>`).join(' · ')}</p>` : ''}
     <ul class="lugares">${lugares}</ul>
     ${souHost
       ? `<div class="linha">${cheio ? '' : '<button data-host="bot">+ Adicionar bot</button>'}

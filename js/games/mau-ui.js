@@ -1,6 +1,6 @@
-import { sininho } from '../som.js?v=14';
-import { NAIPES } from './truco.js?v=14';
-import { esc, cor, carta, ordenar, ligarCartas } from './cartas-ui.js?v=14';
+import { sininho } from '../som.js?v=15';
+import { NAIPES } from './truco.js?v=15';
+import { esc, cor, carta, ordenar, ligarCartas } from './cartas-ui.js?v=15';
 
 let eraMinhaVez = false;
 let escolhendo = null; // id do Valete esperando o naipe
