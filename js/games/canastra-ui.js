@@ -1,7 +1,7 @@
-import { sininho } from '../som.js?v=13';
-import { NAIPES } from './truco.js?v=13';
-import { esc, carta, ordenar, ligarCartas, definirOrdem } from './cartas-ui.js?v=13';
-import { analisar, RANKS, ALVO } from './canastra.js?v=13';
+import { sininho } from '../som.js?v=14';
+import { NAIPES } from './truco.js?v=14';
+import { esc, carta, ordenar, ligarCartas, definirOrdem } from './cartas-ui.js?v=14';
+import { analisar, RANKS, ALVO } from './canastra.js?v=14';
 
 let eraMinhaVez = false;
 const sel = new Set(); // cartas escolhidas na mão (ids)
