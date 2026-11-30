@@ -1,7 +1,7 @@
-import { sininho } from '../som.js?v=18';
-import { capturar, guardar, animarPilhas } from './anim.js?v=18';
-import { esc, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=18';
-import { melhorCobertura, ordenarJogo, tipoJogo, TENTOS, RANKS } from './cacheta.js?v=18';
+import { sininho } from '../som.js?v=19';
+import { capturar, guardar, animarPilhas } from './anim.js?v=19';
+import { esc, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=19';
+import { melhorCobertura, ordenarJogo, tipoJogo, TENTOS, RANKS } from './cacheta.js?v=19';
 
 let eraMinhaVez = false;
 let batendo = false; // próxima carta clicada é a que sobra ao bater
@@ -55,12 +55,13 @@ function status(v, ctx) {
     const b = v.bateu;
     const meu = v.resultado.linhas.find((l) => l.seat === seat);
     const quem = b.seat === seat ? 'Você bateu' : `${nomes[b.seat]} bateu`;
-    return `${quem}${b.limpa ? ' limpo, sem coringa' : ''}. ${meu ? `Você perdeu ${plural(meu.perdeu, 'tento', 'tentos')}.` : ''}`;
+    return `${quem}${b.com10 ? ' com as 10 cartas' : ''}. ${meu ? `Você perdeu ${plural(meu.perdeu, 'tento', 'tentos')}.` : ''}`;
   }
   if (v.tentos[seat] <= 0) return 'Você está fora. Acompanhe a partida.';
   if (v.vez !== seat) return v.fase === 'descartar' ? `${nomes[v.vez]} está decidindo o descarte…` : `Vez de ${nomes[v.vez]}.`;
   if (v.fase === 'comprar') return 'Sua vez: compre do monte ou pegue o descarte.';
   if (batendo) return 'Escolha a carta que sobra para bater.';
+  if (v.bater10) return 'Dá para bater com as 10 cartas! Os outros perdem 2 tentos.';
   return v.podeBater.length ? 'Dá para bater! Ou descarte uma carta.' : 'Descarte uma carta, de preferência uma solta.';
 }
 
@@ -78,8 +79,9 @@ function desenharBase(el, v, ctx) {
   const reveladas = v.bateu
     ? `<div class="reveladas"><p>Mão de ${esc(v.bateu.seat === seat ? 'você' : nomes[v.bateu.seat])}</p><div class="linha-jogos">${v.bateu.jogos.map((j) => `<div class="grupo"><div class="cartas-grupo">${j.map((c) => cartaMao(c, v, 'disabled')).join('')}</div><span class="rotulo-jogo">${esc(rotuloJogo(j, v.manilha))}</span></div>`).join('')}</div></div>`
     : '';
+  const botaoBater10 = descartando && v.bater10 ? '<button data-bater10 class="alto">Bater com 10! <small>os outros perdem 2</small></button>' : '';
   const botaoBater = descartando && v.podeBater.length
-    ? `<button data-bater class="alto${batendo ? ' ligado' : ''}" aria-pressed="${batendo}">${batendo ? 'Bater: escolha a carta' : 'Bater!'}</button>` : '';
+    ? `<button data-bater class="${v.bater10 ? '' : 'alto'}${batendo ? ' ligado' : ''}" aria-pressed="${batendo}">${batendo ? 'Bater: escolha a carta' : v.bater10 ? 'Bater com 9' : 'Bater!'}</button>` : '';
 
   el.innerHTML = `
     <div class="jogs">${nomes.map((_, s) => jogador(s, v, nomes, seat)).join('')}</div>
@@ -95,7 +97,7 @@ function desenharBase(el, v, ctx) {
     </div>
     ${reveladas}
     <p class="status${minhaVez ? ' eu' : ''}" role="status">${esc(status(v, ctx))}</p>
-    <div class="acoes">${botaoBater}</div>
+    <div class="acoes">${botaoBater10}${botaoBater}</div>
     <div class="minha cacheta${minhaVez ? ' turno' : ''}${batendo ? ' batendo' : ''}">${maoHtml(v, descartando ? 'descartar' : '')}</div>`;
 
   ligarCartas(el.querySelector('.minha'), {
@@ -111,6 +113,7 @@ function desenharBase(el, v, ctx) {
   });
   el.querySelectorAll('[data-compra]').forEach((b) =>
     b.addEventListener('click', () => ctx.agir({ t: b.dataset.compra })));
+  el.querySelector('[data-bater10]')?.addEventListener('click', () => ctx.agir({ t: 'bater', dez: true }));
   el.querySelector('[data-bater]')?.addEventListener('click', () => {
     if (v.podeBater.length === 1) return ctx.agir({ t: 'bater', id: v.podeBater[0] });
     batendo = !batendo;
@@ -120,7 +123,7 @@ function desenharBase(el, v, ctx) {
 
 export function placar(v, nomes) {
   const linhas = nomes.map((n, s) => `<tr class="${v.tentos[s] > 0 ? '' : 'fora'}"><td>${esc(n)}</td><td><span class="tentos">${palitos(v.tentos[s])}</span></td><td>${v.tentos[s]}</td></tr>`).join('');
-  const hist = v.historico.map((h) => `<tr><td>${h.rodada}</td><td>${esc(nomes[h.vencedor])}${h.limpa ? ' (limpo)' : ''}</td><td>−${h.linhas[0]?.perdeu ?? 0} para cada um</td></tr>`).join('');
+  const hist = v.historico.map((h) => `<tr><td>${h.rodada}</td><td>${esc(nomes[h.vencedor])}${h.com10 ? ' (com 10)' : ''}</td><td>−${h.linhas[0]?.perdeu ?? 0} para cada um</td></tr>`).join('');
   return `<h3>Placar</h3>
     <table><tr><th>Jogador</th><th>Tentos</th><th></th></tr>${linhas}</table>
     <p>Rodada <b>${v.rodada}</b>. Coringa: <b>${esc(v.manilha)}</b>.</p>
@@ -134,7 +137,7 @@ export const ajuda = `<h3>Como jogar Cacheta</h3>
     <li>Na sua vez, <b>compre</b> uma carta do monte ou <b>pegue o descarte</b>. Depois <b>descarte</b> uma carta. Não dá para devolver a carta que você acabou de pegar do descarte.</li>
     <li>O objetivo é ter as 9 cartas em jogos e <b>bater</b>. Há dois jogos: <b>trinca</b> (3 ou 4 cartas do mesmo valor, de naipes diferentes) e <b>sequência</b> (3 ou mais cartas seguidas do mesmo naipe; o ás vale 1 ou 14, mas não dá a volta de K para 2).</li>
     <li>Para bater, depois de comprar, as 9 cartas que sobrarem precisam formar jogos, e você descarta a décima.</li>
-    <li>Quem bate faz todos os outros perderem <b>1 tento</b>. Se bater <b>sem usar coringa</b> (batida limpa), cada um perde <b>2</b>.</li>
+    <li>Quem bate faz todos os outros perderem <b>1 tento</b>. Se bater <b>com as 10 cartas</b> (a carta comprada entra num jogo e nada sobra para descartar), cada um perde <b>2</b>.</li>
     <li>Zerou os tentos, saiu. Vence o último que sobrar.</li>
   </ul>
   <h4>Dicas da mesa</h4>

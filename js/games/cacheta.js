@@ -1,6 +1,6 @@
 // Cacheta: lógica pura, sem DOM. Roda só no anfitrião.
 // Regras assumidas (as buscas não acharam uma fonte única): ver `ajuda` em cacheta-ui.js.
-import { NAIPES } from './truco.js?v=18';
+import { NAIPES } from './truco.js?v=19';
 
 export const id = 'cacheta';
 export const nome = 'Cacheta';
@@ -150,14 +150,14 @@ function podeBater(s, seat) {
   return mao.filter((d) => d.id !== s.pegou && particionar(mao.filter((c) => c !== d), s.manilha)).map((c) => c.id);
 }
 
-function encerrar(s, seat, jogos) {
-  const limpa = !jogos.flat().some((c) => c.v === s.manilha);
-  const perdeu = limpa ? 2 : 1;
+// com10: bateu com as 10 cartas (sem descartar), e os outros perdem 2 tentos em vez de 1.
+function encerrar(s, seat, jogos, com10) {
+  const perdeu = com10 ? 2 : 1;
   const linhas = vivos(s).filter((i) => i !== seat).map((i) => ({ seat: i, perdeu, soltas: melhorCobertura(s.maos[i], s.manilha).soltas.length }));
   for (const l of linhas) s.tentos[l.seat] = Math.max(0, s.tentos[l.seat] - l.perdeu);
-  s.bateu = { seat, jogos: jogos.map((j) => ordenarJogo(j, s.manilha)), limpa };
-  s.resultado = { seat, limpa, linhas };
-  s.historico.push({ rodada: s.rodada + 1, vencedor: seat, limpa, linhas });
+  s.bateu = { seat, jogos: jogos.map((j) => ordenarJogo(j, s.manilha)), com10 };
+  s.resultado = { seat, com10, linhas };
+  s.historico.push({ rodada: s.rodada + 1, vencedor: seat, com10, linhas });
   if (vivos(s).length <= 1) {
     s.fase = 'fim';
     s.vencedor = seat;
@@ -202,6 +202,12 @@ export function agir(s, seat, a) {
     }
     case 'bater': {
       if (s.fase !== 'descartar') return 'Compre uma carta primeiro.';
+      if (a.dez) { // bater com as 10: a carta comprada entra num jogo e não sobra nada para descartar
+        const todos = particionar(s.maos[seat], s.manilha);
+        if (!todos) return 'As 10 cartas ainda não formam jogos.';
+        encerrar(s, seat, todos, true);
+        return null;
+      }
       const i = s.maos[seat].findIndex((c) => c.id === a.id);
       if (i < 0) return 'Carta inválida.';
       if (a.id === s.pegou) return 'Não dá para devolver a carta que você acabou de pegar.';
@@ -210,7 +216,7 @@ export function agir(s, seat, a) {
       if (!jogos) return 'Essas cartas ainda não formam jogos.';
       s.descarte.push(s.maos[seat][i]);
       s.maos[seat] = resto;
-      encerrar(s, seat, jogos);
+      encerrar(s, seat, jogos, false);
       return null;
     }
     default:
@@ -228,7 +234,8 @@ export function vista(s, seat) {
     n: s.n, tentos: s.tentos, rodada: s.rodada + 1, vira: s.vira, manilha: s.manilha, fase: s.fase, vez: s.vez,
     dealer: s.dealer, minha: s.maos[seat], qtd: s.maos.map((m) => m.length), monte: s.monte.length,
     topo: s.descarte[s.descarte.length - 1] ?? null, descarteQtd: s.descarte.length,
-    pegou: s.vez === seat ? s.pegou : null, podeBater: podeBater(s, seat), bateu: s.bateu, resultado: s.resultado,
+    pegou: s.vez === seat ? s.pegou : null, podeBater: podeBater(s, seat),
+    bater10: s.fase === 'descartar' && s.vez === seat && !!particionar(s.maos[seat], s.manilha), bateu: s.bateu, resultado: s.resultado,
     historico: s.historico, vencedor: s.vencedor,
   };
 }
@@ -245,6 +252,7 @@ export function bot(s, seat) {
     // pega o descarte se ele entra num jogo (a mão com 10 cartas cobre mais que a de 9)
     return { t: depois < antes + 1 ? 'pegar' : 'monte' };
   }
+  if (s.fase === 'descartar' && particionar(mao, m)) return { t: 'bater', dez: true }; // com 10 os outros perdem 2
   const bater = podeBater(s, seat);
   if (bater.length) return { t: 'bater', id: bater[0] };
   let melhor = null;

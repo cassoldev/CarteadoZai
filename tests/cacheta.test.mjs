@@ -52,8 +52,8 @@ test('bater exige a mão inteira em jogos e não aceita devolver a carta do desc
   assert.match(C.agir(s, seat, { t: 'bater', id: '7♦0' }), /não formam jogos/);
   assert.equal(C.agir(s, seat, { t: 'bater', id: '2♥0' }), null);
   assert.equal(s.fase, 'fimMao');
-  assert.equal(s.bateu.limpa, true);
-  assert.equal(s.tentos[1 - seat], C.TENTOS - 2);
+  assert.equal(s.bateu.com10, false);
+  assert.equal(s.tentos[1 - seat], C.TENTOS - 1); // bater com 9 + descarte: cada rival perde 1
 });
 
 test('bots jogam partidas completas de 2 a 8 jogadores', () => {
@@ -68,4 +68,32 @@ test('bots jogam partidas completas de 2 a 8 jogadores', () => {
       }
     }
   }
+});
+
+test('bater com as 10 cartas: sem descartar, e cada rival perde 2 tentos', () => {
+  const s = C.novo(3);
+  const seat = s.vez;
+  s.manilha = 'K';
+  // 9 cartas + a comprada (4♣) formando 3 jogos, um deles com 4 cartas (a ponta)
+  s.maos[seat] = [k('7', '♦'), k('7', '♠'), k('7', '♥'), k('4', '♣'), k('5', '♣'), k('6', '♣'), k('9', '♦'), k('9', '♠'), k('9', '♥')];
+  assert.equal(C.agir(s, seat, { t: 'monte' }), null);
+  s.maos[seat][9] = k('3', '♣'); // 3-4-5-6 de paus: a carta comprada é a ponta
+  assert.equal(C.vista(s, seat).bater10, true);
+  const antes = s.descarte.length;
+  assert.equal(C.agir(s, seat, { t: 'bater', dez: true }), null);
+  assert.equal(s.bateu.com10, true);
+  assert.equal(s.descarte.length, antes); // não descartou nada
+  for (let i = 0; i < 3; i++) if (i !== seat) assert.equal(s.tentos[i], C.TENTOS - 2);
+  assert.equal(s.tentos[seat], C.TENTOS);
+});
+
+test('não dá para bater com 10 se as 10 cartas não formam jogos', () => {
+  const s = C.novo(2);
+  const seat = s.vez;
+  s.manilha = 'K';
+  s.maos[seat] = [k('7', '♦'), k('7', '♠'), k('7', '♥'), k('4', '♣'), k('5', '♣'), k('6', '♣'), k('9', '♦'), k('9', '♠'), k('9', '♥')];
+  C.agir(s, seat, { t: 'monte' });
+  s.maos[seat][9] = k('2', '♥');
+  assert.equal(C.vista(s, seat).bater10, false);
+  assert.match(C.agir(s, seat, { t: 'bater', dez: true }), /10 cartas/);
 });
