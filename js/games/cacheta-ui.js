@@ -1,7 +1,7 @@
-import { sininho } from '../som.js?v=31';
-import { capturar, guardar, animarPilhas } from './anim.js?v=31';
-import { esc, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=31';
-import { melhorCobertura, particionar, ordenarJogo, tipoJogo, ehCoringa, TENTOS, RANKS } from './cacheta.js?v=31';
+import { sininho } from '../som.js?v=32';
+import { capturar, guardar, animarPilhas } from './anim.js?v=32';
+import { esc, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=32';
+import { melhorCobertura, particionar, ordenarJogo, tipoJogo, ehCoringa, TENTOS, RANKS } from './cacheta.js?v=32';
 
 let eraMinhaVez = false;
 let batendo = false; // próxima carta clicada é a que sobra ao bater
@@ -159,7 +159,7 @@ export const ajuda = `<h3>Como jogar Cacheta</h3>
   <ul>
     <li>De 2 a 8 jogadores, com dois baralhos de 52 cartas. Cada um recebe 9 cartas e começa com ${TENTOS} tentos.</li>
     <li>Uma carta é virada (a <b>vira</b>). O <b>coringa</b> é a carta seguinte a ela, <b>do mesmo naipe</b> (vira 6♥ → coringa 7♥). Como são dois baralhos, há dois coringas. Ele vale qualquer carta.</li>
-    <li>Na sua vez, <b>compre</b> uma carta do monte ou <b>pegue o descarte</b>. Depois <b>descarte</b> uma carta. Não dá para devolver a carta que você acabou de pegar do descarte.</li>
+    <li>O descarte começa vazio, então quem joga primeiro compra do monte. Na sua vez, <b>compre</b> uma carta do monte ou <b>pegue o descarte</b>. Depois <b>descarte</b> uma carta. Não dá para devolver a carta que você acabou de pegar do descarte.</li>
     <li>O objetivo é ter as 9 cartas em jogos e <b>bater</b>. Há dois jogos: <b>trinca</b> (3 ou 4 cartas do mesmo valor, de naipes diferentes) e <b>sequência</b> (3 ou mais cartas seguidas do mesmo naipe; o ás vale 1 ou 14, mas não dá a volta de K para 2).</li>
     <li>Para bater, depois de comprar, as 9 cartas que sobrarem precisam formar jogos, e você descarta a décima.</li>
     <li>Quem bate faz todos os outros perderem <b>1 tento</b>. Se bater <b>com as 10 cartas</b> (a carta comprada entra num jogo e nada sobra para descartar), cada um perde <b>2</b>.</li>

@@ -1,6 +1,6 @@
 // Cacheta: lógica pura, sem DOM. Roda só no anfitrião.
 // Regras assumidas (as buscas não acharam uma fonte única): ver `ajuda` em cacheta-ui.js.
-import { NAIPES } from './truco.js?v=31';
+import { NAIPES } from './truco.js?v=32';
 
 export const id = 'cacheta';
 export const nome = 'Cacheta';
@@ -135,7 +135,7 @@ function dar(s) {
   for (const i of vivos(s)) s.maos[i] = s.monte.splice(0, CARTAS);
   s.vira = s.monte.pop();
   s.manilha = RANKS[(pos(s.vira.v)) % RANKS.length] + s.vira.n; // coringa: a carta seguinte à vira, do mesmo naipe (ex.: vira 6♥ → 7♥)
-  s.descarte = [s.monte.pop()];
+  s.descarte = []; // a rodada começa com o descarte vazio (a vira fica à parte, só define o coringa)
   s.vez = proximoVivo(s, s.dealer);
   s.fase = 'comprar';
   s.pegou = null; // carta que veio do descarte nesta jogada (não pode voltar)
@@ -169,7 +169,7 @@ function encerrar(s, seat, jogos, com10) {
 }
 
 function reporMonte(s) {
-  if (s.monte.length) return;
+  if (s.monte.length || s.descarte.length < 2) return;
   const topo = s.descarte.pop();
   s.monte = embaralhar(s.descarte);
   s.descarte = [topo];
@@ -189,6 +189,7 @@ export function agir(s, seat, a) {
       return null;
     case 'pegar':
       if (s.fase !== 'comprar') return 'Você já comprou. Descarte uma carta.';
+      if (!s.descarte.length) return 'O descarte está vazio: compre do monte.';
       s.pegou = s.descarte[s.descarte.length - 1].id;
       s.maos[seat].push(s.descarte.pop());
       s.fase = 'descartar';

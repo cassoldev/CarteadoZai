@@ -121,3 +121,20 @@ test('coringa é só a carta seguinte à vira do mesmo naipe', () => {
   assert.equal(C.tipoJogo([k('4', '♣'), k('7', '♥'), k('6', '♣')], cor), 'seq'); // 7♥ é coringa: vira o 5♣
   assert.equal(C.tipoJogo([k('5', '♠'), k('6', '♠'), k('7', '♠')], cor), 'seq');
 });
+
+test('cada rodada começa com o descarte vazio: o primeiro compra do monte', () => {
+  const s = C.novo(3);
+  assert.equal(s.descarte.length, 0);
+  assert.equal(C.vista(s, s.vez).topo, null);
+  assert.match(C.agir(s, s.vez, { t: 'pegar' }), /descarte está vazio/);
+  assert.equal(C.bot(s, s.vez).t, 'monte');
+  // na rodada seguinte também
+  const q = s.vez;
+  s.maos[q] = [k('7', '♦'), k('7', '♠'), k('7', '♥'), k('4', '♣'), k('5', '♣'), k('6', '♣'), k('9', '♦'), k('9', '♠'), k('9', '♥')];
+  s.manilha = 'K♥';
+  C.agir(s, q, { t: 'monte' });
+  s.maos[q][9] = k('2', '♥');
+  assert.equal(C.agir(s, q, { t: 'bater', id: '2♥0' }), null);
+  C.proxima(s);
+  assert.equal(s.descarte.length, 0);
+});

@@ -1,7 +1,7 @@
-import { sininho } from '../som.js?v=31';
-import { capturar, guardar, animarPilhas } from './anim.js?v=31';
-import { NAIPES } from './truco.js?v=31';
-import { esc, cor, carta, ordenar, ligarCartas } from './cartas-ui.js?v=31';
+import { sininho } from '../som.js?v=32';
+import { capturar, guardar, animarPilhas } from './anim.js?v=32';
+import { NAIPES } from './truco.js?v=32';
+import { esc, cor, carta, ordenar, ligarCartas } from './cartas-ui.js?v=32';
 
 let eraMinhaVez = false;
 let escolhendo = null; // id do Valete esperando o naipe
