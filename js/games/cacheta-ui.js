@@ -1,7 +1,7 @@
-import { sininho } from '../som.js?v=29';
-import { capturar, guardar, animarPilhas } from './anim.js?v=29';
-import { esc, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=29';
-import { melhorCobertura, ordenarJogo, tipoJogo, TENTOS, RANKS } from './cacheta.js?v=29';
+import { sininho } from '../som.js?v=30';
+import { capturar, guardar, animarPilhas } from './anim.js?v=30';
+import { esc, carta, giro, ordenar, ligarCartas } from './cartas-ui.js?v=30';
+import { melhorCobertura, particionar, ordenarJogo, tipoJogo, TENTOS, RANKS } from './cacheta.js?v=30';
 
 let eraMinhaVez = false;
 let batendo = false; // próxima carta clicada é a que sobra ao bater
@@ -13,7 +13,7 @@ const pos = (c) => RANKS.indexOf(c.v);
 const face = (c, v) => carta(c, v, 'tabindex="-1"').replace('<button', '<span').replace('</button>', '</span>');
 
 function rotuloJogo(j, coringa) {
-  const base = j.find((c) => c.v !== coringa);
+  const base = j.find((c) => c.v !== coringa) ?? j[0];
   return tipoJogo(j, coringa) === 'trinca' ? `Trinca de ${base.v}` : `Sequência ${base.n}`;
 }
 
@@ -23,8 +23,28 @@ function cartaMao(c, v, atributos, classe = '') {
 }
 
 // A mão se organiza sozinha: jogos formados ficam agrupados sob um colchete amarelo; o resto fica solto.
+// Modo manual: a mão fica numa fileira só e você arruma as cartas como quiser (fica salvo no navegador).
+let manual = (() => { try { return localStorage.getItem('cacheta-manual') === '1'; } catch { return false; } })();
+
+// Como agrupar a mão: se dá para bater, mostra exatamente os jogos da batida; senão, o arranjo que cobre mais cartas.
+function arranjo(v) {
+  if (v.bater10) return { jogos: particionar(v.minha, v.manilha), soltas: [], rotuloSoltas: '' };
+  const sobra = v.minha.find((c) => v.podeBater.includes(c.id));
+  if (sobra) {
+    const jogos = particionar(v.minha.filter((c) => c !== sobra), v.manilha);
+    if (jogos) return { jogos, soltas: [sobra], rotuloSoltas: 'Descarte para bater' };
+  }
+  const r = melhorCobertura(v.minha, v.manilha);
+  return { ...r, rotuloSoltas: r.soltas.length === 1 ? 'Solta' : 'Soltas' };
+}
+
 function maoHtml(v, acao) {
-  const { jogos, soltas } = melhorCobertura(v.minha, v.manilha);
+  if (manual) {
+    const atrM = (c) => (batendo ? (v.podeBater.includes(c.id) ? 'data-j="1" draggable="true" title="Sobra esta carta e bate"' : 'draggable="true" disabled')
+      : acao === 'descartar' && c.id !== v.pegou ? 'data-j="1" draggable="true" title="Descartar"' : 'draggable="true"');
+    return `<div class="grupo soltas manual"><div class="cartas-grupo">${ordenar(v.minha).map((c) => cartaMao(c, v, atrM(c), batendo && v.podeBater.includes(c.id) ? 'bate' : '')).join('')}</div><span class="rotulo-jogo">Arrume como quiser</span></div>`;
+  }
+  const { jogos, soltas, rotuloSoltas } = arranjo(v);
   const grupos = jogos.map((j) => ordenarJogo(j, v.manilha)).sort((a, b) => pos(a[0]) - pos(b[0]));
   const atr = (c) => {
     if (batendo) return v.podeBater.includes(c.id) ? 'data-j="1" draggable="true" title="Sobra esta carta e bate"' : 'disabled';
@@ -33,7 +53,7 @@ function maoHtml(v, acao) {
   const cls = (c) => (batendo && v.podeBater.includes(c.id) ? 'bate' : '');
   const g = grupos.map((j) => `<div class="grupo"><div class="cartas-grupo">${j.map((c) => cartaMao(c, v, atr(c), cls(c))).join('')}</div><span class="rotulo-jogo">${esc(rotuloJogo(j, v.manilha))}</span></div>`).join('');
   const s = soltas.length
-    ? `<div class="grupo soltas"><div class="cartas-grupo">${ordenar(soltas).map((c) => cartaMao(c, v, atr(c), cls(c))).join('')}</div><span class="rotulo-jogo">${soltas.length === 1 ? 'Solta' : 'Soltas'}</span></div>`
+    ? `<div class="grupo soltas"><div class="cartas-grupo">${ordenar(soltas).map((c) => cartaMao(c, v, atr(c), cls(c))).join('')}</div><span class="rotulo-jogo">${rotuloSoltas}</span></div>`
     : '';
   return g + s;
 }
@@ -97,7 +117,7 @@ function desenharBase(el, v, ctx) {
     </div>
     ${reveladas}
     <p class="status${minhaVez ? ' eu' : ''}" role="status">${esc(status(v, ctx))}</p>
-    <div class="acoes">${botaoBater10}${botaoBater}</div>
+    <div class="acoes">${botaoBater10}${botaoBater}<button data-manual class="mini" title="No modo manual você arruma as cartas arrastando, sem os jogos automáticos">${manual ? 'Arrumar: manual' : 'Arrumar: automático'}</button></div>
     <div class="minha cacheta${minhaVez ? ' turno' : ''}${batendo ? ' batendo' : ''}">${maoHtml(v, descartando ? 'descartar' : '')}</div>`;
 
   ligarCartas(el.querySelector('.minha'), {
@@ -114,6 +134,11 @@ function desenharBase(el, v, ctx) {
   el.querySelectorAll('[data-compra]').forEach((b) =>
     b.addEventListener('click', () => ctx.agir({ t: b.dataset.compra })));
   el.querySelector('[data-bater10]')?.addEventListener('click', () => ctx.agir({ t: 'bater', dez: true }));
+  el.querySelector('[data-manual]')?.addEventListener('click', () => {
+    manual = !manual;
+    try { localStorage.setItem('cacheta-manual', manual ? '1' : '0'); } catch { /* sem armazenamento: vale só nesta aba */ }
+    desenharBase(el, v, ctx);
+  });
   el.querySelector('[data-bater]')?.addEventListener('click', () => {
     if (v.podeBater.length === 1) return ctx.agir({ t: 'bater', id: v.podeBater[0] });
     batendo = !batendo;

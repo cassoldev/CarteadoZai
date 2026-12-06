@@ -1,6 +1,6 @@
 // Rouba Monte: lógica pura, sem DOM. Roda só no anfitrião.
 // As fontes concordam no essencial e divergem em detalhes: ver `ajuda` em roubamonte-ui.js.
-import { NAIPES } from './truco.js?v=29';
+import { NAIPES } from './truco.js?v=30';
 
 export const id = 'roubamonte';
 export const nome = 'Rouba Monte';

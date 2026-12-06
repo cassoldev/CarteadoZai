@@ -19,10 +19,10 @@ test('sequência: mesmo naipe, valores seguidos, ás baixo ou alto, sem dar a vo
   assert.equal(C.tipoJogo([k('4', '♠'), k('5', '♥'), k('6', '♠')], 'K'), null);
 });
 
-test('coringa vale qualquer carta, mas não sozinho', () => {
+test('coringa vale qualquer carta; cartas do valor do coringa também formam trinca natural', () => {
   assert.equal(C.tipoJogo([k('4', '♠'), k('K', '♦'), k('6', '♠')], 'K'), 'seq'); // K coringa faz o 5
   assert.equal(C.tipoJogo([k('9', '♣'), k('K', '♦'), k('K', '♥')], 'K'), 'trinca');
-  assert.equal(C.tipoJogo([k('K', '♣'), k('K', '♦'), k('K', '♥')], 'K'), null);
+  assert.equal(C.tipoJogo([k('K', '♣'), k('K', '♦'), k('K', '♥')], 'K'), 'trinca'); // as do valor do coringa valem como trinca natural
   assert.equal(C.tipoJogo([k('4', '♠'), k('K', '♦'), k('9', '♠')], 'K'), null); // buraco grande demais
 });
 
@@ -96,4 +96,12 @@ test('não dá para bater com 10 se as 10 cartas não formam jogos', () => {
   s.maos[seat][9] = k('2', '♥');
   assert.equal(C.vista(s, seat).bater10, false);
   assert.match(C.agir(s, seat, { t: 'bater', dez: true }), /10 cartas/);
+});
+
+test('trinca só com cartas do valor do coringa vale (ex.: 7♠ 7♥ 7♦ com coringa 7)', () => {
+  assert.equal(C.tipoJogo([k('7', '♠'), k('7', '♥'), k('7', '♦')], '7'), 'trinca');
+  assert.equal(C.tipoJogo([k('7', '♠'), k('7', '♠', 1), k('7', '♦')], '7'), null); // naipe repetido continua inválido
+  // mão que só bate usando essa trinca: os 7 não cabem nos outros jogos
+  const mao = [k('7', '♠'), k('7', '♥'), k('7', '♦'), k('2', '♣'), k('3', '♣'), k('4', '♣'), k('9', '♦'), k('J', '♦'), k('10', '♦')];
+  assert.ok(C.particionar(mao, '7'));
 });

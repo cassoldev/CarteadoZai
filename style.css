@@ -478,3 +478,4 @@ button.pilha-rm.alvo:hover:not(:disabled) { background: none; }
 .mao-bj .total-bj.oculto { color: var(--suave); background: #ffffff0d; }
 .jog-bj.venceu { border-color: var(--ouro); box-shadow: 0 0 16px #f5c51866; }
 .mesa-bj .pote { margin: 0; }
+.grupo.soltas.manual .cartas-grupo { gap: 8px; flex-wrap: wrap; justify-content: center; }

@@ -1,6 +1,6 @@
 // Cacheta: lógica pura, sem DOM. Roda só no anfitrião.
 // Regras assumidas (as buscas não acharam uma fonte única): ver `ajuda` em cacheta-ui.js.
-import { NAIPES } from './truco.js?v=29';
+import { NAIPES } from './truco.js?v=30';
 
 export const id = 'cacheta';
 export const nome = 'Cacheta';
@@ -33,7 +33,8 @@ function embaralhar(d) {
 export function tipoJogo(cards, coringa) {
   if (cards.length < 3) return null;
   const nat = cards.filter((c) => c.v !== coringa);
-  if (nat.length === 0) return null;
+  // só cartas do valor do coringa: elas valem pelo próprio valor e formam trinca normal (ex.: 7♠ 7♥ 7♦ com coringa 7)
+  if (nat.length === 0) return cards.length <= 4 && new Set(cards.map((c) => c.n)).size === cards.length ? 'trinca' : null;
   if (cards.length <= 4 && nat.every((c) => c.v === nat[0].v) && new Set(nat.map((c) => c.n)).size === nat.length) return 'trinca';
   if (cards.length <= 13 && nat.every((c) => c.n === nat[0].n)) {
     const rs = nat.map((c) => pos(c.v));
