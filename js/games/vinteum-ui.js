@@ -1,7 +1,7 @@
-import { sininho } from '../som.js?v=30';
-import { esc, carta } from './cartas-ui.js?v=30';
-import { pontos } from './blackjack.js?v=30';
-import { naturalDe } from './vinteum.js?v=30';
+import { sininho } from '../som.js?v=31';
+import { esc, carta } from './cartas-ui.js?v=31';
+import { pontos } from './blackjack.js?v=31';
+import { naturalDe } from './vinteum.js?v=31';
 
 let eraMinhaVez = false;
 

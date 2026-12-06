@@ -105,3 +105,19 @@ test('trinca só com cartas do valor do coringa vale (ex.: 7♠ 7♥ 7♦ com co
   const mao = [k('7', '♠'), k('7', '♥'), k('7', '♦'), k('2', '♣'), k('3', '♣'), k('4', '♣'), k('9', '♦'), k('J', '♦'), k('10', '♦')];
   assert.ok(C.particionar(mao, '7'));
 });
+
+test('coringa é só a carta seguinte à vira do mesmo naipe', () => {
+  for (let i = 0; i < 50; i++) {
+    const s = C.novo(2);
+    const seguinte = C.RANKS[C.RANKS.indexOf(s.vira.v) + 1] ?? 'A';
+    assert.equal(s.manilha, seguinte + s.vira.n);
+  }
+  const cor = '7♥';
+  assert.equal(C.ehCoringa(k('7', '♥'), cor), true);
+  assert.equal(C.ehCoringa(k('7', '♥', 1), cor), true); // o do outro baralho também
+  assert.equal(C.ehCoringa(k('7', '♠'), cor), false);
+  // 7♠ não completa mais a sequência de 4 e 6 de paus... mas 7♠ é natural ali: 5♠ 6♠ 7♠ vale como sequência comum
+  assert.equal(C.tipoJogo([k('4', '♣'), k('7', '♠'), k('6', '♣')], cor), null); // 7♠ não é coringa: não vira 5♣
+  assert.equal(C.tipoJogo([k('4', '♣'), k('7', '♥'), k('6', '♣')], cor), 'seq'); // 7♥ é coringa: vira o 5♣
+  assert.equal(C.tipoJogo([k('5', '♠'), k('6', '♠'), k('7', '♠')], cor), 'seq');
+});

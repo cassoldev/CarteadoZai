@@ -1,8 +1,8 @@
 // 21 entre amigos: todos contra todos, sem banca. Lógica pura, sem DOM. Roda só no anfitrião.
 // Ganha o pote quem chegar mais perto de 21 sem estourar. As fontes não definem pote, empate nem
 // ordem (cada mesa combina), então as escolhas estão em `ajuda` (vinteum-ui.js).
-import { NAIPES } from './truco.js?v=30';
-import { pontos } from './blackjack.js?v=30';
+import { NAIPES } from './truco.js?v=31';
+import { pontos } from './blackjack.js?v=31';
 
 export const id = 'vinteum';
 export const nome = '21 entre amigos';

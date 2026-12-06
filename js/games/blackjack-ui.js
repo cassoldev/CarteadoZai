@@ -1,6 +1,6 @@
-import { sininho } from '../som.js?v=30';
-import { esc, carta } from './cartas-ui.js?v=30';
-import { pontos, MIN_APOSTA } from './blackjack.js?v=30';
+import { sininho } from '../som.js?v=31';
+import { esc, carta } from './cartas-ui.js?v=31';
+import { pontos, MIN_APOSTA } from './blackjack.js?v=31';
 
 let eraMinhaVez = false;
 let valorAposta = 0;

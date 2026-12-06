@@ -1,6 +1,6 @@
 // Cacheta: lógica pura, sem DOM. Roda só no anfitrião.
 // Regras assumidas (as buscas não acharam uma fonte única): ver `ajuda` em cacheta-ui.js.
-import { NAIPES } from './truco.js?v=30';
+import { NAIPES } from './truco.js?v=31';
 
 export const id = 'cacheta';
 export const nome = 'Cacheta';
@@ -29,11 +29,14 @@ function embaralhar(d) {
 }
 
 // ---- jogos: trinca (mesmo valor, naipes diferentes) e sequência (mesmo naipe, valores seguidos) ----
-// `coringa` é o valor (ex.: '7') das cartas que valem qualquer carta.
+// `coringa` diz quais cartas valem qualquer carta: valor e naipe (ex.: '7♥', só o 7 de copas)
+// ou só o valor (ex.: '7', os 7 de todos os naipes; usado nos testes e por compatibilidade).
+export const ehCoringa = (c, coringa) => coringa === c.v || coringa === c.v + c.n;
+
 export function tipoJogo(cards, coringa) {
   if (cards.length < 3) return null;
-  const nat = cards.filter((c) => c.v !== coringa);
-  // só cartas do valor do coringa: elas valem pelo próprio valor e formam trinca normal (ex.: 7♠ 7♥ 7♦ com coringa 7)
+  const nat = cards.filter((c) => !ehCoringa(c, coringa));
+  // só coringas: valem pelo próprio valor e formam trinca normal (ex.: 7♠ 7♥ 7♦ com coringa 7)
   if (nat.length === 0) return cards.length <= 4 && new Set(cards.map((c) => c.n)).size === cards.length ? 'trinca' : null;
   if (cards.length <= 4 && nat.every((c) => c.v === nat[0].v) && new Set(nat.map((c) => c.n)).size === nat.length) return 'trinca';
   if (cards.length <= 13 && nat.every((c) => c.n === nat[0].n)) {
@@ -51,8 +54,8 @@ export function tipoJogo(cards, coringa) {
 
 // Coloca as cartas do jogo na ordem de leitura (coringas nos buracos da sequência).
 export function ordenarJogo(cards, coringa) {
-  const nat = cards.filter((c) => c.v !== coringa);
-  const wild = cards.filter((c) => c.v === coringa);
+  const nat = cards.filter((c) => !ehCoringa(c, coringa));
+  const wild = cards.filter((c) => ehCoringa(c, coringa));
   if (tipoJogo(cards, coringa) === 'trinca') return [...nat.sort((a, b) => NAIPES.indexOf(a.n) - NAIPES.indexOf(b.n)), ...wild];
   const rs = nat.map((c) => pos(c.v));
   const L = cards.length;
@@ -131,7 +134,7 @@ function dar(s) {
   s.maos = Array.from({ length: s.n }, () => []);
   for (const i of vivos(s)) s.maos[i] = s.monte.splice(0, CARTAS);
   s.vira = s.monte.pop();
-  s.manilha = RANKS[(pos(s.vira.v)) % RANKS.length]; // coringa: o valor seguinte ao da vira
+  s.manilha = RANKS[(pos(s.vira.v)) % RANKS.length] + s.vira.n; // coringa: a carta seguinte à vira, do mesmo naipe (ex.: vira 6♥ → 7♥)
   s.descarte = [s.monte.pop()];
   s.vez = proximoVivo(s, s.dealer);
   s.fase = 'comprar';
@@ -260,7 +263,7 @@ export function bot(s, seat) {
   for (const d of mao) {
     if (d.id === s.pegou) continue;
     const soltas = melhorCobertura(mao.filter((c) => c !== d), m).soltas.length;
-    const nota = soltas * 100 + (d.v === m ? 50 : 0) - peso(d); // menos soltas; guarda o coringa; joga as cartas altas
+    const nota = soltas * 100 + (ehCoringa(d, m) ? 50 : 0) - peso(d); // menos soltas; guarda o coringa; joga as cartas altas
     if (!melhor || nota < melhor.nota) melhor = { nota, id: d.id };
   }
   return { t: 'descartar', id: melhor.id };
